@@ -1,0 +1,234 @@
+{
+  "problems": [
+    {
+      "id": "two_sum",
+      "title": "Two Sum",
+      "difficulty": "Easy",
+      "category": "Arrays",
+      "target_time_complexity": "O(n)",
+      "target_space_complexity": "O(n)",
+      "description": "Given an integer array `nums` and an integer `target`, return the indices of the two numbers such that they add up to `target` (sorted in ascending order). Assume each input has exactly one solution, and you may not use the same element twice.",
+      "examples": [
+        {"input": "nums = [2, 7, 11, 15], target = 9", "output": "[0, 1]"},
+        {"input": "nums = [3, 2, 4], target = 6", "output": "[1, 2]"}
+      ],
+      "hints": [
+        "A brute-force nested loop takes O(n^2) time. Can you trade memory for speed?",
+        "Store previously seen values and their indices in a hash map while iterating once."
+      ],
+      "function_name": "two_sum",
+      "starter_code": {
+        "python": "def two_sum(nums, target):\n    # Return [i, j] with i < j such that nums[i] + nums[j] == target\n    pass\n",
+        "java": "import java.util.*;\n\npublic class Solution {\n    public static int[] twoSum(int[] nums, int target) {\n        // Return indices [i, j] with i < j\n        return new int[]{};\n    }\n}\n"
+      },
+      "java_method": "twoSum",
+      "test_cases": [
+        {"args": [[2, 7, 11, 15], 9], "expected": [0, 1], "hidden": false},
+        {"args": [[3, 2, 4], 6], "expected": [1, 2], "hidden": false},
+        {"args": [[3, 3], 6], "expected": [0, 1], "hidden": true},
+        {"args": [[-1, -2, -3, -4, -5], -8], "expected": [2, 4], "hidden": true}
+      ]
+    },
+    {
+      "id": "valid_parentheses",
+      "title": "Valid Parentheses",
+      "difficulty": "Easy",
+      "category": "Stacks",
+      "target_time_complexity": "O(n)",
+      "target_space_complexity": "O(n)",
+      "description": "Given a string `s` containing only the characters `'('`, `')'`, `'{'`, `'}'`, `'['`, and `']'`, determine whether the input string is valid. Brackets must close in the correct order and match their opening type.",
+      "examples": [
+        {"input": "s = '()[]{}'", "output": "true"},
+        {"input": "s = '(]'", "output": "false"}
+      ],
+      "hints": [
+        "Use a stack to track unclosed opening brackets.",
+        "When you encounter a closing bracket, check if the stack top is its matching opening bracket."
+      ],
+      "function_name": "is_valid",
+      "starter_code": {
+        "python": "def is_valid(s):\n    # Return True if brackets in s are balanced and properly nested\n    pass\n",
+        "java": "import java.util.*;\n\npublic class Solution {\n    public static boolean isValid(String s) {\n        // Return true if brackets in s are balanced\n        return false;\n    }\n}\n"
+      },
+      "java_method": "isValid",
+      "test_cases": [
+        {"args": ["()[]{}"], "expected": true, "hidden": false},
+        {"args": ["(]"], "expected": false, "hidden": false},
+        {"args": ["([{}])"], "expected": true, "hidden": true},
+        {"args": ["]"], "expected": false, "hidden": true},
+        {"args": ["((("], "expected": false, "hidden": true}
+      ]
+    },
+    {
+      "id": "binary_search",
+      "title": "Binary Search",
+      "difficulty": "Easy",
+      "category": "Searching",
+      "target_time_complexity": "O(log n)",
+      "target_space_complexity": "O(1)",
+      "description": "Given a sorted integer array `nums` in ascending order and an integer `target`, return the index of `target` if it exists, or `-1` otherwise. Your algorithm should run in O(log n) time.",
+      "examples": [
+        {"input": "nums = [-1, 0, 3, 5, 9, 12], target = 9", "output": "4"},
+        {"input": "nums = [-1, 0, 3, 5, 9, 12], target = 2", "output": "-1"}
+      ],
+      "hints": [
+        "Maintain left and right pointers and inspect the midpoint.",
+        "Avoid infinite loops by updating left = mid + 1 or right = mid - 1."
+      ],
+      "function_name": "binary_search",
+      "starter_code": {
+        "python": "def binary_search(nums, target):\n    # Return index of target in sorted nums, or -1\n    pass\n",
+        "java": "public class Solution {\n    public static int binarySearch(int[] nums, int target) {\n        // Return index of target in sorted nums, or -1\n        return -1;\n    }\n}\n"
+      },
+      "java_method": "binarySearch",
+      "test_cases": [
+        {"args": [[-1, 0, 3, 5, 9, 12], 9], "expected": 4, "hidden": false},
+        {"args": [[-1, 0, 3, 5, 9, 12], 2], "expected": -1, "hidden": false},
+        {"args": [[], 5], "expected": -1, "hidden": true},
+        {"args": [[7], 7], "expected": 0, "hidden": true}
+      ]
+    },
+    {
+      "id": "longest_substring",
+      "title": "Longest Substring Without Repeating Characters",
+      "difficulty": "Medium",
+      "category": "Strings",
+      "target_time_complexity": "O(n)",
+      "target_space_complexity": "O(min(n, charset))",
+      "description": "Given a string `s`, return the length of the longest substring without repeating characters.",
+      "examples": [
+        {"input": "s = 'abcabcbb'", "output": "3"},
+        {"input": "s = 'bbbbb'", "output": "1"}
+      ],
+      "hints": [
+        "Use a sliding window `[left, right]` with a dictionary/set tracking character positions.",
+        "When a duplicate appears inside the current window, advance `left` past its previous occurrence."
+      ],
+      "function_name": "length_of_longest_substring",
+      "starter_code": {
+        "python": "def length_of_longest_substring(s):\n    # Return integer length of longest substring without duplicates\n    pass\n",
+        "java": "import java.util.*;\n\npublic class Solution {\n    public static int lengthOfLongestSubstring(String s) {\n        // Return length of longest substring without repeating characters\n        return 0;\n    }\n}\n"
+      },
+      "java_method": "lengthOfLongestSubstring",
+      "test_cases": [
+        {"args": ["abcabcbb"], "expected": 3, "hidden": false},
+        {"args": ["bbbbb"], "expected": 1, "hidden": false},
+        {"args": ["pwwkew"], "expected": 3, "hidden": true},
+        {"args": [""], "expected": 0, "hidden": true}
+      ]
+    },
+    {
+      "id": "climbing_stairs",
+      "title": "Climbing Stairs",
+      "difficulty": "Easy",
+      "category": "Dynamic Programming",
+      "target_time_complexity": "O(n)",
+      "target_space_complexity": "O(1)",
+      "description": "You are climbing a staircase with `n` steps. Each time you can climb either `1` or `2` steps. Return the number of distinct ways you can climb to the top.",
+      "examples": [
+        {"input": "n = 2", "output": "2"},
+        {"input": "n = 3", "output": "3"}
+      ],
+      "hints": [
+        "Notice ways(n) = ways(n - 1) + ways(n - 2).",
+        "Compute iteratively in O(1) space using two rolling variables."
+      ],
+      "function_name": "climb_stairs",
+      "starter_code": {
+        "python": "def climb_stairs(n):\n    # Return number of distinct ways to reach step n\n    pass\n",
+        "java": "public class Solution {\n    public static int climbStairs(int n) {\n        // Return number of distinct ways to reach step n\n        return 0;\n    }\n}\n"
+      },
+      "java_method": "climbStairs",
+      "test_cases": [
+        {"args": [2], "expected": 2, "hidden": false},
+        {"args": [3], "expected": 3, "hidden": false},
+        {"args": [1], "expected": 1, "hidden": true},
+        {"args": [10], "expected": 89, "hidden": true}
+      ]
+    },
+    {
+      "id": "merge_intervals",
+      "title": "Merge Overlapping Intervals",
+      "difficulty": "Medium",
+      "category": "Sorting",
+      "target_time_complexity": "O(n log n)",
+      "target_space_complexity": "O(n)",
+      "description": "Given an array of intervals where `intervals[i] = [start_i, end_i]`, merge all overlapping intervals and return an array of the non-overlapping intervals sorted by start time.",
+      "examples": [
+        {"input": "intervals = [[1,3],[2,6],[8,10],[15,18]]", "output": "[[1,6],[8,10],[15,18]]"},
+        {"input": "intervals = [[1,4],[4,5]]", "output": "[[1,5]]"}
+      ],
+      "hints": [
+        "Sort the intervals by their start coordinate first.",
+        "Compare the current interval's start with the last merged interval's end."
+      ],
+      "function_name": "merge_intervals",
+      "starter_code": {
+        "python": "def merge_intervals(intervals):\n    # Sort and merge overlapping [start, end] intervals\n    pass\n",
+        "java": "import java.util.*;\n\npublic class Solution {\n    public static int[][] mergeIntervals(int[][] intervals) {\n        // Sort and merge overlapping intervals\n        return new int[][]{};\n    }\n}\n"
+      },
+      "java_method": "mergeIntervals",
+      "test_cases": [
+        {"args": [[[1, 3], [2, 6], [8, 10], [15, 18]]], "expected": [[1, 6], [8, 10], [15, 18]], "hidden": false},
+        {"args": [[[1, 4], [4, 5]]], "expected": [[1, 5]], "hidden": false},
+        {"args": [[[1, 4], [0, 4]]], "expected": [[0, 4]], "hidden": true},
+        {"args": [[[5, 7]]], "expected": [[5, 7]], "hidden": true}
+      ]
+    },
+    {
+      "id": "number_of_islands",
+      "title": "Number of Islands",
+      "difficulty": "Medium",
+      "category": "Graphs",
+      "target_time_complexity": "O(m * n)",
+      "target_space_complexity": "O(m * n)",
+      "description": "Given an `m x n` 2D grid of `'1'`s (land) and `'0'`s (water), return the number of islands. An island is surrounded by water and formed by connecting adjacent lands horizontally or vertically.",
+      "examples": [
+        {"input": "grid = [['1','1','0'],['1','1','0'],['0','0','1']]", "output": "2"}
+      ],
+      "hints": [
+        "Iterate over every cell; when you see '1', increment island count and flood-fill using BFS or DFS.",
+        "Mark visited land cells so they are not counted twice."
+      ],
+      "function_name": "num_islands",
+      "starter_code": {
+        "python": "def num_islands(grid):\n    # grid is a list of lists of '1' and '0'\n    pass\n",
+        "java": "import java.util.*;\n\npublic class Solution {\n    public static int numIslands(String[][] grid) {\n        // Count connected components of \"1\"\n        return 0;\n    }\n}\n"
+      },
+      "java_method": "numIslands",
+      "test_cases": [
+        {"args": [[["1", "1", "0"], ["1", "1", "0"], ["0", "0", "1"]]], "expected": 2, "hidden": false},
+        {"args": [[["1", "1", "1"], ["0", "1", "0"], ["1", "1", "1"]]], "expected": 1, "hidden": false},
+        {"args": [[["0", "0"], ["0", "0"]]], "expected": 0, "hidden": true}
+      ]
+    },
+    {
+      "id": "max_subarray",
+      "title": "Maximum Subarray (Kadane's Algorithm)",
+      "difficulty": "Medium",
+      "category": "Dynamic Programming",
+      "target_time_complexity": "O(n)",
+      "target_space_complexity": "O(1)",
+      "description": "Given an integer array `nums`, find the contiguous subarray (containing at least one number) which has the largest sum and return its sum.",
+      "examples": [
+        {"input": "nums = [-2,1,-3,4,-1,2,1,-5,4]", "output": "6"},
+        {"input": "nums = [1]", "output": "1"}
+      ],
+      "hints": [
+        "At each index, decide whether to extend the previous subarray or start a new subarray at `nums[i]`.",
+        "Track `current_sum = max(x, current_sum + x)` and update `best = max(best, current_sum)`."
+      ],
+      "function_name": "max_subarray",
+      "starter_code": {
+        "python": "def max_subarray(nums):\n    # Return maximum contiguous subarray sum\n    pass\n",
+        "java": "public class Solution {\n    public static int maxSubarray(int[] nums) {\n        // Return maximum contiguous subarray sum\n        return 0;\n    }\n}\n"
+      },
+      "java_method": "maxSubarray",
+      "test_cases": [
+        {"args": [[-2, 1, -3, 4, -1, 2, 1, -5, 4]], "expected": 6, "hidden": false},
+        {"args": [[1]], "expected": 1, "hidden": false},
+        {"args": [[-5, -2, -9]], "expected": -2, "hidden": true}
+      ]
+    }
+  ]
+}

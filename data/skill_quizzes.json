@@ -1,0 +1,291 @@
+{
+  "quizzes": {
+    "Python": [
+      {
+        "question": "Which data structure provides average O(1) lookup by key in Python?",
+        "options": ["list", "tuple", "dict", "deque"],
+        "answer_index": 2
+      },
+      {
+        "question": "What is the key difference between a generator expression `(x*x for x in range(n))` and a list comprehension `[x*x for x in range(n)]`?",
+        "options": [
+          "Generators evaluate lazily and consume O(1) memory per yielded item",
+          "List comprehensions cannot filter with `if`",
+          "Generators are always slower on small inputs because they compile to C",
+          "Generators automatically parallelize across CPU cores"
+        ],
+        "answer_index": 0
+      },
+      {
+        "question": "Why should mutable objects like `[]` not be used as default function parameter values in Python?",
+        "options": [
+          "Python raises a SyntaxError at compile time",
+          "Default values are evaluated once at function definition time and shared across calls",
+          "Lists cannot be passed to functions with keyword arguments",
+          "Mutable defaults force deep copying on every call"
+        ],
+        "answer_index": 1
+      }
+    ],
+    "SQL": [
+      {
+        "question": "Which SQL clause filters groups *after* aggregation (`GROUP BY`)?",
+        "options": ["WHERE", "HAVING", "ORDER BY", "DISTINCT"],
+        "answer_index": 1
+      },
+      {
+        "question": "What does a `LEFT JOIN` return when a row in the left table has no matching row in the right table?",
+        "options": [
+          "The left row is dropped from the result",
+          "An error is raised unless COALESCE is used",
+          "The left row is preserved with NULL values for right-table columns",
+          "A Cartesian product of both tables"
+        ],
+        "answer_index": 2
+      },
+      {
+        "question": "How does `DENSE_RANK()` differ from `RANK()` when two rows tie for 1st place?",
+        "options": [
+          "DENSE_RANK() assigns 1, 1, 2 while RANK() assigns 1, 1, 3",
+          "DENSE_RANK() ignores PARTITION BY",
+          "RANK() cannot be used with ORDER BY",
+          "There is no difference"
+        ],
+        "answer_index": 0
+      }
+    ],
+    "Machine Learning": [
+      {
+        "question": "Why is scaling features important before fitting regularized linear models or k-NN, whereas tree models are scale-invariant?",
+        "options": [
+          "Distance metrics and L1/L2 penalties depend on feature magnitudes; decision trees split on thresholds per feature",
+          "Trees automatically apply PCA internally",
+          "Unscaled features cause division by zero in Scikit-learn",
+          "Gradient descent only works on integer features"
+        ],
+        "answer_index": 0
+      },
+      {
+        "question": "Which validation mistake causes overly optimistic test metrics via data leakage?",
+        "options": [
+          "Using StratifiedKFold on imbalanced classes",
+          "Fitting StandardScaler or SMOTE on the entire dataset before splitting train and test",
+          "Setting a fixed random_state",
+          "Using ROC-AUC instead of accuracy"
+        ],
+        "answer_index": 1
+      },
+      {
+        "question": "For a fraud detector where only 1% of transactions are positive, which metric pair is most informative?",
+        "options": [
+          "Accuracy and R-squared",
+          "Precision-Recall AUC and F1 / Recall at fixed precision",
+          "Mean Squared Error and Accuracy",
+          "Explained Variance"
+        ],
+        "answer_index": 1
+      }
+    ],
+    "PyTorch": [
+      {
+        "question": "What happens if you forget to call `optimizer.zero_grad()` before `loss.backward()` in a PyTorch training loop?",
+        "options": [
+          "PyTorch raises a RuntimeError immediately",
+          "Gradients accumulate across batches instead of resetting per step",
+          "The model weights reset to random initialization",
+          "Autograd disables backpropagation"
+        ],
+        "answer_index": 1
+      },
+      {
+        "question": "Why must you call `model.eval()` and `with torch.no_grad():` during inference?",
+        "options": [
+          "To disable Dropout/BatchNorm training behavior and skip storing intermediate activations for autograd",
+          "Because forward() does not execute without eval()",
+          "To move tensors automatically from CPU to GPU",
+          "To quantize weights to int8"
+        ],
+        "answer_index": 0
+      },
+      {
+        "question": "Which loss function expects raw unnormalized logits rather than softmax probabilities in PyTorch?",
+        "options": ["nn.MSELoss", "nn.CrossEntropyLoss", "nn.L1Loss", "nn.BCELoss"],
+        "answer_index": 1
+      }
+    ],
+    "RAG": [
+      {
+        "question": "Why does chunk size and overlap matter when indexing documents into a vector database for RAG?",
+        "options": [
+          "Too-large chunks dilute semantic similarity; too-small chunks lose surrounding context, while overlap preserves boundary continuity",
+          "Vector databases only store strings shorter than 64 characters",
+          "Overlap doubles the embedding dimension automatically",
+          "Chunking only affects SQL databases, not RAG"
+        ],
+        "answer_index": 0
+      },
+      {
+        "question": "Which retrieval improvement combines dense vector similarity with lexical BM25 keyword matching?",
+        "options": ["Zero-shot prompting", "Hybrid search", "Weight decay", "Batch normalization"],
+        "answer_index": 1
+      },
+      {
+        "question": "What does 'faithfulness' measure when evaluating a RAG response?",
+        "options": [
+          "Whether the answer is supported strictly by the retrieved context without hallucinated claims",
+          "The cosine similarity between two unrelated documents",
+          "The token speed of the GPU",
+          "The number of parameters in the LLM"
+        ],
+        "answer_index": 0
+      }
+    ],
+    "FastAPI": [
+      {
+        "question": "How does FastAPI validate incoming JSON request bodies and generate OpenAPI schemas automatically?",
+        "options": [
+          "Using Python type hints with Pydantic BaseModel classes",
+          "By parsing raw XML config files at startup",
+          "Through Django ORM migrations",
+          "By requiring manual regex checks in every endpoint"
+        ],
+        "answer_index": 0
+      },
+      {
+        "question": "Why should blocking CPU-bound or synchronous I/O work not run directly inside an `async def` route without offloading?",
+        "options": [
+          "It blocks the single ASGI event loop, stalling other concurrent requests",
+          "FastAPI forbids return statements inside async routes",
+          "Python deletes local variables in async functions",
+          "Pydantic models cannot serialize from async def"
+        ],
+        "answer_index": 0
+      },
+      {
+        "question": "What is `Depends(...)` used for in FastAPI?",
+        "options": [
+          "Dependency injection such as database sessions or bearer-token authentication",
+          "Installing pip packages dynamically",
+          "Compiling JavaScript bundles",
+          "Running cron jobs every midnight"
+        ],
+        "answer_index": 0
+      }
+    ],
+    "Java": [
+      {
+        "question": "Which Java collection maintains insertion order AND offers O(1) average lookup when wrapped as `LinkedHashMap` vs. `HashMap`?",
+        "options": ["TreeMap", "LinkedHashMap", "PriorityQueue", "ArrayDeque"],
+        "answer_index": 1
+      },
+      {
+        "question": "Why should strings in Java be compared with `.equals()` rather than `==`?",
+        "options": [
+          "`==` compares object reference identity, whereas `.equals()` compares character contents",
+          "`==` only works on integers and throws a compile error on Strings",
+          "`.equals()` automatically converts strings to lowercase",
+          "Java Strings are mutable arrays"
+        ],
+        "answer_index": 0
+      },
+      {
+        "question": "What is the time complexity of `PriorityQueue.poll()` in Java for a heap of size n?",
+        "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+        "answer_index": 1
+      }
+    ],
+    "JavaScript": [
+      {
+        "question": "In the JavaScript event loop, which queue runs before the next macrotask (`setTimeout`) after the call stack clears?",
+        "options": ["The microtask queue (e.g., Promise `.then` callbacks)", "The CSS layout queue", "The WebWorker disk cache", "The DOM mutation buffer only"],
+        "answer_index": 0
+      },
+      {
+        "question": "What is the difference between `===` and `==` in JavaScript?",
+        "options": [
+          "`===` checks strict equality without type coercion; `==` performs type coercion",
+          "`==` is faster and recommended in modern ES6",
+          "`===` only compares objects by deep structural equality",
+          "There is no difference"
+        ],
+        "answer_index": 0
+      },
+      {
+        "question": "Why is debouncing useful for a search input that triggers API requests?",
+        "options": [
+          "It delays firing the API call until the user pauses typing, reducing redundant network requests",
+          "It encrypts JSON payloads automatically",
+          "It converts REST endpoints into WebSockets",
+          "It disables browser caching"
+        ],
+        "answer_index": 0
+      }
+    ],
+    "Data Structures": [
+      {
+        "question": "Which traversal of a Binary Search Tree yields elements in sorted ascending order?",
+        "options": ["Preorder", "Inorder", "Postorder", "Level-order (BFS)"],
+        "answer_index": 1
+      },
+      {
+        "question": "What is the worst-case time complexity of inserting into a Python list at index 0 (`list.insert(0, x)`)?",
+        "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+        "answer_index": 2
+      },
+      {
+        "question": "Which data structure is used to implement Breadth-First Search (BFS) on an unweighted graph?",
+        "options": ["Stack", "Queue (FIFO)", "Min-Heap", "Trie"],
+        "answer_index": 1
+      }
+    ],
+    "REST API": [
+      {
+        "question": "Which HTTP status code indicates a request failed input validation or was malformed by the client?",
+        "options": ["201 Created", "302 Found", "400 Bad Request / 422 Unprocessable Entity", "503 Service Unavailable"],
+        "answer_index": 2
+      },
+      {
+        "question": "Which HTTP methods are expected to be idempotent according to REST semantics?",
+        "options": ["POST and CONNECT", "GET, PUT, and DELETE", "POST only", "PATCH only"],
+        "answer_index": 1
+      },
+      {
+        "question": "Why should passwords or API secrets never be placed in URL query parameters?",
+        "options": [
+          "Query parameters cannot contain special characters",
+          "URLs are logged in browser history, proxies, and server access logs",
+          "GET requests do not support HTTPS",
+          "FastAPI rejects query parameters longer than 8 characters"
+        ],
+        "answer_index": 1
+      }
+    ],
+    "Docker": [
+      {
+        "question": "Why do multi-stage Dockerfiles produce significantly smaller production images?",
+        "options": [
+          "They compress the Linux kernel into a single binary",
+          "Build tools and intermediate artifacts stay in the builder stage and only runtime artifacts are copied",
+          "They disable layer caching",
+          "They convert containers into static HTML"
+        ],
+        "answer_index": 1
+      },
+      {
+        "question": "In a Dockerfile, why is `COPY requirements.txt .` followed by `RUN pip install ...` placed *before* `COPY . .`?",
+        "options": [
+          "Docker prohibits copying application code first",
+          "To maximize layer cache reuse so dependency installation is skipped when only source code changes",
+          "pip cannot run after COPY . .",
+          "It reduces container RAM limits"
+        ],
+        "answer_index": 1
+      },
+      {
+        "question": "Which instruction defines the default executable run when a container starts?",
+        "options": ["EXPOSE", "ENV", "CMD / ENTRYPOINT", "ARG"],
+        "answer_index": 2
+      }
+    ]
+  }
+}

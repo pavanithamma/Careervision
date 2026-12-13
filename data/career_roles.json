@@ -1,0 +1,388 @@
+{
+  "metadata": {
+    "dataset_version": "1.0.0",
+    "description": "Curated initial career-role dataset for CareerVision academic prototype. Each role specifies weighted core/secondary skills, domain tags, staged learning items, and role-specific interview prompts.",
+    "roles_count": 10
+  },
+  "roles": [
+    {
+      "id": "ml_engineer",
+      "title": "Machine Learning Engineer",
+      "domain": "Artificial Intelligence & ML",
+      "description": "Designs, trains, evaluates, and deploys predictive and generative machine learning models into production systems.",
+      "core_skills": ["Python", "Scikit-learn", "Machine Learning", "SQL", "Pandas", "NumPy", "Git"],
+      "secondary_skills": ["PyTorch", "TensorFlow", "XGBoost", "Docker", "FastAPI", "MLOps", "NLP"],
+      "interest_tags": ["Machine Learning", "Artificial Intelligence", "Deep Learning", "Data Science"],
+      "learning_resources": {
+        "beginner": [
+          {"title": "Python for Data Science & NumPy/Pandas", "type": "Course", "skills": ["Python", "Pandas", "NumPy"]},
+          {"title": "Intro to SQL & Relational Querying", "type": "Course", "skills": ["SQL"]},
+          {"title": "Build a House Price Predictor with Scikit-learn", "type": "Project", "skills": ["Scikit-learn", "Machine Learning"]}
+        ],
+        "intermediate": [
+          {"title": "Gradient Boosting & Tabular Modeling (XGBoost)", "type": "Course", "skills": ["XGBoost", "Machine Learning"]},
+          {"title": "Deep Learning Foundations with PyTorch", "type": "Course", "skills": ["PyTorch", "NLP"]},
+          {"title": "End-to-End Customer Churn API with FastAPI & Docker", "type": "Project", "skills": ["FastAPI", "Docker", "Git"]}
+        ],
+        "advanced": [
+          {"title": "MLOps Specialization: Model Monitoring & CI/CD", "type": "Certification", "skills": ["MLOps", "Docker"]},
+          {"title": "AWS Certified Machine Learning - Specialty Prep", "type": "Certification", "skills": ["Machine Learning", "MLOps"]}
+        ]
+      },
+      "interview_questions": [
+        {
+          "question": "Suppose your ML model gets 98% accuracy on training data, but only 62% on unseen test data. Is this high bias or high variance, and what 2–3 concrete changes would you make to fix it?",
+          "difficulty": "Intermediate",
+          "focus_guide": "Identify overfitting vs. underfitting, explain how train/validation curves confirm it, and name fixes like regularization or cross-validation.",
+          "expected_concepts": ["bias", "variance", "overfitting", "underfitting", "cross-validation", "regularization", "training error", "validation error"]
+        },
+        {
+          "question": "Imagine building a classifier where 98% of examples are negative and only 2% are positive (like rare fraud). Why shouldn't you rely on accuracy, and how would you evaluate and train the model instead?",
+          "difficulty": "Intermediate",
+          "focus_guide": "Discuss Precision, Recall, F1/PR-AUC, class weights or resampling, and threshold tuning.",
+          "expected_concepts": ["precision", "recall", "f1", "roc", "pr curve", "smote", "resampling", "class weight", "threshold"]
+        },
+        {
+          "question": "You finished training a Scikit-learn or XGBoost model inside a Jupyter notebook. Step by step, what do you need to build to serve it reliably as a live web API?",
+          "difficulty": "Advanced",
+          "focus_guide": "Cover saving the model pipeline, wrapping it in an API with input validation, containerizing with Docker, and monitoring predictions/data drift.",
+          "expected_concepts": ["serialization", "api", "docker", "validation", "monitoring", "data drift", "testing", "logging"]
+        }
+      ]
+    },
+    {
+      "id": "data_scientist",
+      "title": "Data Scientist",
+      "domain": "Data Science & Analytics",
+      "description": "Extracts actionable insights from structured and unstructured data using statistical analysis, experimentation, and machine learning.",
+      "core_skills": ["Python", "SQL", "Pandas", "NumPy", "Statistics", "Data Visualization", "Machine Learning"],
+      "secondary_skills": ["Scikit-learn", "Plotly", "Tableau", "Power BI", "A/B Testing", "NLP", "R"],
+      "interest_tags": ["Data Science", "Data Analytics", "Machine Learning", "Statistics"],
+      "learning_resources": {
+        "beginner": [
+          {"title": "Descriptive & Inferential Statistics for Data Science", "type": "Course", "skills": ["Statistics"]},
+          {"title": "Exploratory Data Analysis with Pandas & Plotly", "type": "Project", "skills": ["Pandas", "NumPy", "Plotly", "Data Visualization"]}
+        ],
+        "intermediate": [
+          {"title": "Experiment Design & A/B Testing in Practice", "type": "Course", "skills": ["A/B Testing", "Statistics"]},
+          {"title": "Predictive Modeling & Feature Engineering", "type": "Project", "skills": ["Scikit-learn", "Machine Learning", "SQL"]}
+        ],
+        "advanced": [
+          {"title": "NLP Sentiment & Topic Modeling Pipeline", "type": "Project", "skills": ["NLP", "Python"]},
+          {"title": "Executive BI Dashboarding with Tableau / Power BI", "type": "Certification", "skills": ["Tableau", "Power BI", "Data Visualization"]}
+        ]
+      },
+      "interview_questions": [
+        {
+          "question": "Your product team wants to test whether a new checkout button color increases purchases. How would you set up an A/B test, and why is stopping the test early as soon as p < 0.05 a mistake?",
+          "difficulty": "Intermediate",
+          "focus_guide": "Explain randomization, sample size/power before starting, hypothesis/confidence intervals, and why peeking inflates false positives.",
+          "expected_concepts": ["hypothesis", "p-value", "sample size", "power", "randomization", "confidence interval", "significance"]
+        },
+        {
+          "question": "You are handed a brand-new CSV dataset with 50 columns and messy user records. What are the first checks you run during Exploratory Data Analysis (EDA) before building any model?",
+          "difficulty": "Beginner",
+          "focus_guide": "Walk through missing values, duplicates, data types, distributions/outliers, and feature correlations.",
+          "expected_concepts": ["missing values", "outliers", "distribution", "correlation", "data types", "duplicates", "visualization"]
+        },
+        {
+          "question": "In linear or logistic regression, how do L1 (Lasso) and L2 (Ridge) regularization behave differently, and when would you pick L1 over L2?",
+          "difficulty": "Intermediate",
+          "focus_guide": "Explain that L1 shrinks unimportant weights all the way to zero (feature selection), whereas L2 keeps all features small.",
+          "expected_concepts": ["feature selection", "sparsity", "penalty", "coefficients", "overfitting", "multicollinearity"]
+        }
+      ]
+    },
+    {
+      "id": "data_analyst",
+      "title": "Data Analyst",
+      "domain": "Data Science & Analytics",
+      "description": "Transforms operational data into clear dashboards, KPI reports, and business recommendations for stakeholders.",
+      "core_skills": ["SQL", "Excel", "Pandas", "Data Visualization", "Python", "Statistics"],
+      "secondary_skills": ["Tableau", "Power BI", "Plotly", "ETL", "Data Cleaning", "Communication"],
+      "interest_tags": ["Data Analytics", "Business Intelligence", "Data Visualization"],
+      "learning_resources": {
+        "beginner": [
+          {"title": "SQL Joins, Aggregations & Window Functions", "type": "Course", "skills": ["SQL"]},
+          {"title": "Excel Pivot Tables & Business Metrics", "type": "Course", "skills": ["Excel"]}
+        ],
+        "intermediate": [
+          {"title": "Interactive Sales KPI Dashboard", "type": "Project", "skills": ["Power BI", "Tableau", "Data Visualization"]},
+          {"title": "Automated Data Cleaning with Python & Pandas", "type": "Project", "skills": ["Python", "Pandas", "Data Cleaning"]}
+        ],
+        "advanced": [
+          {"title": "Microsoft Certified: Power BI Data Analyst Associate", "type": "Certification", "skills": ["Power BI", "SQL"]},
+          {"title": "End-to-End ETL Reporting Pipeline", "type": "Project", "skills": ["ETL", "SQL", "Python"]}
+        ]
+      },
+      "interview_questions": [
+        {
+          "question": "In SQL, what is the difference between INNER JOIN and LEFT JOIN? Also, if two students tie for 1st place in scores, what numbers do ROW_NUMBER() vs. RANK() assign to the top 3 rows?",
+          "difficulty": "Beginner",
+          "focus_guide": "Explain unmatched NULL rows in LEFT JOIN, and show 1,2,3 vs 1,1,3 for tied rankings.",
+          "expected_concepts": ["inner join", "left join", "null", "partition", "order by", "ties", "row_number", "rank"]
+        },
+        {
+          "question": "Imagine your company dashboard shows daily active users suddenly dropped by 15% yesterday. How would you investigate whether it is a broken tracking script, a specific user segment, or a real product issue?",
+          "difficulty": "Intermediate",
+          "focus_guide": "Walk through checking data pipeline health first, then breaking down by platform, region, cohort, and seasonality.",
+          "expected_concepts": ["segment", "data quality", "pipeline", "cohort", "platform", "seasonality", "funnel"]
+        }
+      ]
+    },
+    {
+      "id": "backend_developer",
+      "title": "Backend Software Engineer",
+      "domain": "Software Engineering",
+      "description": "Builds reliable APIs, business logic, database schemas, authentication flows, and scalable backend services.",
+      "core_skills": ["Python", "SQL", "REST API", "Git", "Data Structures", "Algorithms"],
+      "secondary_skills": ["Django", "Flask", "FastAPI", "Docker", "PostgreSQL", "Redis", "Unit Testing", "Linux"],
+      "interest_tags": ["Backend Engineering", "Software Engineering", "System Design", "APIs"],
+      "learning_resources": {
+        "beginner": [
+          {"title": "Data Structures, Algorithms & Problem Solving", "type": "Course", "skills": ["Data Structures", "Algorithms"]},
+          {"title": "Build a REST API with Flask or FastAPI & SQLite", "type": "Project", "skills": ["Python", "REST API", "SQL", "FastAPI"]}
+        ],
+        "intermediate": [
+          {"title": "Relational Schema Design & Indexing in PostgreSQL", "type": "Course", "skills": ["PostgreSQL", "SQL"]},
+          {"title": "Containerize & Test a Microservice with Docker and pytest", "type": "Project", "skills": ["Docker", "Unit Testing", "Git"]}
+        ],
+        "advanced": [
+          {"title": "Caching, Rate Limiting & Async Queues with Redis", "type": "Project", "skills": ["Redis", "Linux", "REST API"]},
+          {"title": "System Design Fundamentals for Backend Engineers", "type": "Course", "skills": ["System Design", "PostgreSQL"]}
+        ]
+      },
+      "interview_questions": [
+        {
+          "question": "When a client sends an HTTP POST request to create a payment or order in a REST API, what steps should happen on the server, and how do you stop duplicate charges if the user clicks Submit twice?",
+          "difficulty": "Intermediate",
+          "focus_guide": "Mention authentication, request validation, idempotency keys, database writes, and proper HTTP status codes.",
+          "expected_concepts": ["http", "status code", "authentication", "validation", "idempotency", "serialization", "database"]
+        },
+        {
+          "question": "Why does adding a B-tree index on a database column speed up SELECT queries, and why does it slow down INSERT or UPDATE queries?",
+          "difficulty": "Intermediate",
+          "focus_guide": "Explain fast tree lookup vs. maintaining extra index structures on every write.",
+          "expected_concepts": ["b-tree", "lookup", "read", "write", "overhead", "storage", "selectivity"]
+        }
+      ]
+    },
+    {
+      "id": "fullstack_developer",
+      "title": "Full Stack Developer",
+      "domain": "Software Engineering",
+      "description": "Develops end-to-end web applications spanning interactive user interfaces, backend APIs, and persistent databases.",
+      "core_skills": ["JavaScript", "HTML", "CSS", "Python", "SQL", "REST API", "Git"],
+      "secondary_skills": ["React", "TypeScript", "Node.js", "Django", "Docker", "Tailwind CSS", "Unit Testing"],
+      "interest_tags": ["Web Development", "Full Stack", "Software Engineering", "Frontend"],
+      "learning_resources": {
+        "beginner": [
+          {"title": "Modern HTML, CSS & Responsive JavaScript", "type": "Course", "skills": ["HTML", "CSS", "JavaScript"]},
+          {"title": "Version Control & Branching Workflows with Git", "type": "Course", "skills": ["Git"]}
+        ],
+        "intermediate": [
+          {"title": "Component-Driven UI with React & TypeScript", "type": "Course", "skills": ["React", "TypeScript"]},
+          {"title": "Full-Stack Student Portal with Auth & REST API", "type": "Project", "skills": ["React", "REST API", "SQL", "Python"]}
+        ],
+        "advanced": [
+          {"title": "Deploy Containerized Full-Stack App with CI/CD", "type": "Project", "skills": ["Docker", "Unit Testing", "Node.js"]}
+        ]
+      },
+      "interview_questions": [
+        {
+          "question": "In a web app with a React frontend and a separate backend API, how do JWT tokens or cookies keep a user signed in, and why do browsers sometimes block requests with a CORS error?",
+          "difficulty": "Intermediate",
+          "focus_guide": "Explain origin/headers for CORS and how tokens/cookies carry user identity safely.",
+          "expected_concepts": ["cors", "origin", "jwt", "session", "cookie", "token", "state", "headers"]
+        },
+        {
+          "question": "A web page feels sluggish because it fetches 5,000 table rows at once and fires an API call on every keystroke. What frontend and API changes would you make to speed it up?",
+          "difficulty": "Intermediate",
+          "focus_guide": "Cover pagination/virtualization, debouncing search input, caching, and lazy loading.",
+          "expected_concepts": ["pagination", "caching", "debouncing", "lazy loading", "virtualization", "bundle", "network"]
+        }
+      ]
+    },
+    {
+      "id": "ai_nlp_engineer",
+      "title": "AI / NLP Engineer",
+      "domain": "Artificial Intelligence & ML",
+      "description": "Builds language understanding, semantic search, document extraction, and LLM-powered applications.",
+      "core_skills": ["Python", "NLP", "Machine Learning", "PyTorch", "Deep Learning", "REST API"],
+      "secondary_skills": ["Hugging Face", "Transformers", "LangChain", "RAG", "Vector Databases", "FastAPI", "Docker"],
+      "interest_tags": ["Artificial Intelligence", "NLP", "Generative AI", "Machine Learning"],
+      "learning_resources": {
+        "beginner": [
+          {"title": "Text Preprocessing, Tokenization & TF-IDF", "type": "Course", "skills": ["NLP", "Python"]},
+          {"title": "Neural Networks & Embeddings with PyTorch", "type": "Course", "skills": ["PyTorch", "Deep Learning"]}
+        ],
+        "intermediate": [
+          {"title": "Transformers & Sentence Embeddings with Hugging Face", "type": "Course", "skills": ["Transformers", "Hugging Face"]},
+          {"title": "Semantic Document Search & Q&A System", "type": "Project", "skills": ["RAG", "Vector Databases", "FastAPI"]}
+        ],
+        "advanced": [
+          {"title": "Evaluating RAG Pipelines (Faithfulness & Relevance)", "type": "Project", "skills": ["RAG", "NLP", "Docker"]}
+        ]
+      },
+      "interview_questions": [
+        {
+          "question": "If you are building a search engine for resumes, when does keyword search (like TF-IDF) fail where sentence embeddings succeed—and when is TF-IDF still better?",
+          "difficulty": "Intermediate",
+          "focus_guide": "Compare exact keyword/acronym matching vs. understanding synonyms/meaning, plus speed and compute cost.",
+          "expected_concepts": ["lexical", "semantic", "cosine similarity", "vocabulary", "synonyms", "latency", "compute"]
+        },
+        {
+          "question": "How does Retrieval-Augmented Generation (RAG) reduce LLM hallucinations compared to asking a model from memory, and how would you measure if the retrieval step is actually finding the right chunks?",
+          "difficulty": "Advanced",
+          "focus_guide": "Discuss chunking, embedding retrieval, grounding answers in context, and retrieval recall/precision.",
+          "expected_concepts": ["chunking", "embedding", "retrieval", "context", "precision", "recall", "grounding", "hallucination"]
+        }
+      ]
+    },
+    {
+      "id": "cloud_devops_engineer",
+      "title": "Cloud & DevOps Engineer",
+      "domain": "Cloud & Infrastructure",
+      "description": "Automates build pipelines, infrastructure provisioning, container orchestration, and production reliability.",
+      "core_skills": ["Linux", "Git", "Docker", "CI/CD", "AWS", "Python"],
+      "secondary_skills": ["Kubernetes", "Terraform", "Bash", "Networking", "Monitoring", "Azure"],
+      "interest_tags": ["Cloud Computing", "DevOps", "Infrastructure", "Automation"],
+      "learning_resources": {
+        "beginner": [
+          {"title": "Linux Administration, Shell Scripting & Networking Basics", "type": "Course", "skills": ["Linux", "Bash", "Networking"]},
+          {"title": "Docker Containers & Multi-Service Compose", "type": "Project", "skills": ["Docker", "Git"]}
+        ],
+        "intermediate": [
+          {"title": "Automated Testing & Deployment with GitHub Actions", "type": "Project", "skills": ["CI/CD", "Python"]},
+          {"title": "Infrastructure as Code with Terraform on AWS", "type": "Course", "skills": ["Terraform", "AWS"]}
+        ],
+        "advanced": [
+          {"title": "AWS Certified Solutions Architect / Cloud Practitioner", "type": "Certification", "skills": ["AWS", "Networking"]},
+          {"title": "Kubernetes Deployment & Observability Stack", "type": "Project", "skills": ["Kubernetes", "Monitoring"]}
+        ]
+      },
+      "interview_questions": [
+        {
+          "question": "How is a Docker container lighter than a full virtual machine, and why do engineers use a multi-stage Dockerfile instead of shipping everything in one stage?",
+          "difficulty": "Beginner",
+          "focus_guide": "Mention shared host OS kernel vs. full guest OS, and stripping build tools from the final image.",
+          "expected_concepts": ["kernel", "isolation", "hypervisor", "layers", "base image", "build", "runtime"]
+        },
+        {
+          "question": "Before a CI/CD pipeline automatically deploys new backend code to live users, what automated checks and safety steps should run first?",
+          "difficulty": "Intermediate",
+          "focus_guide": "Include linting, unit/integration tests, container build, staging deploy, and rollback on failure.",
+          "expected_concepts": ["lint", "unit test", "integration test", "security scan", "build", "staging", "rollback"]
+        }
+      ]
+    },
+    {
+      "id": "data_engineer",
+      "title": "Data Engineer",
+      "domain": "Data Engineering",
+      "description": "Designs and maintains reliable data pipelines, warehouses, and ETL/ELT workflows at scale.",
+      "core_skills": ["Python", "SQL", "ETL", "Pandas", "Data Modeling", "Git"],
+      "secondary_skills": ["Apache Spark", "Airflow", "AWS", "Docker", "PostgreSQL", "Kafka"],
+      "interest_tags": ["Data Engineering", "Data Analytics", "Cloud Computing", "Backend Engineering"],
+      "learning_resources": {
+        "beginner": [
+          {"title": "Advanced SQL & Dimensional Data Modeling", "type": "Course", "skills": ["SQL", "Data Modeling"]},
+          {"title": "Python ETL Script for CSV/API Ingestion", "type": "Project", "skills": ["Python", "Pandas", "ETL"]}
+        ],
+        "intermediate": [
+          {"title": "Workflow Orchestration with Apache Airflow", "type": "Course", "skills": ["Airflow", "Docker"]},
+          {"title": "Distributed Data Processing with PySpark", "type": "Project", "skills": ["Apache Spark", "PostgreSQL"]}
+        ],
+        "advanced": [
+          {"title": "Cloud Data Warehouse & Streaming Ingestion", "type": "Project", "skills": ["AWS", "Kafka", "ETL"]}
+        ]
+      },
+      "interview_questions": [
+        {
+          "question": "What is the difference between ETL (transform before loading) and ELT (load raw data first, transform in the warehouse)? Also, if a pipeline crashes halfway and restarts, how do you prevent duplicate rows?",
+          "difficulty": "Intermediate",
+          "focus_guide": "Compare where transformation happens and explain idempotent writes (upserts, partition overwrites).",
+          "expected_concepts": ["extract", "transform", "load", "warehouse", "idempotent", "upsert", "partition", "backfill"]
+        },
+        {
+          "question": "When designing tables for a reporting dashboard vs. an app handling user signups, when should you use a Star Schema instead of normalized 3NF tables?",
+          "difficulty": "Intermediate",
+          "focus_guide": "Compare OLAP analytics (fact/dimension tables, fewer joins) vs. OLTP transactional updates.",
+          "expected_concepts": ["fact table", "dimension", "analytics", "olap", "oltp", "joins", "redundancy"]
+        }
+      ]
+    },
+    {
+      "id": "cybersecurity_analyst",
+      "title": "Cybersecurity Analyst",
+      "domain": "Security & Networking",
+      "description": "Monitors systems for threats, performs vulnerability assessments, and strengthens application and network security.",
+      "core_skills": ["Networking", "Linux", "Cybersecurity", "Python", "Risk Assessment"],
+      "secondary_skills": ["SIEM", "Wireshark", "OWASP", "Firewalls", "Cryptography", "Bash"],
+      "interest_tags": ["Cybersecurity", "Networking", "Cloud Computing", "Linux"],
+      "learning_resources": {
+        "beginner": [
+          {"title": "TCP/IP Networking, DNS & Packet Analysis", "type": "Course", "skills": ["Networking", "Wireshark"]},
+          {"title": "Linux Security & Permissions Fundamentals", "type": "Course", "skills": ["Linux", "Bash"]}
+        ],
+        "intermediate": [
+          {"title": "OWASP Top 10 Web Application Vulnerabilities Lab", "type": "Project", "skills": ["OWASP", "Cybersecurity"]},
+          {"title": "Log Analysis & Threat Detection with Python", "type": "Project", "skills": ["Python", "SIEM"]}
+        ],
+        "advanced": [
+          {"title": "CompTIA Security+ Certification Prep", "type": "Certification", "skills": ["Cybersecurity", "Cryptography", "Risk Assessment"]}
+        ]
+      },
+      "interview_questions": [
+        {
+          "question": "In a login form or comment box, how does SQL Injection differ from Cross-Site Scripting (XSS), and what specific coding fix prevents each attack?",
+          "difficulty": "Beginner",
+          "focus_guide": "Mention parameterized queries / prepared statements for SQLi, and output encoding / sanitization / CSP for XSS.",
+          "expected_concepts": ["parameterized query", "prepared statement", "sanitization", "encoding", "csp", "input validation"]
+        },
+        {
+          "question": "Suppose your SIEM flags a laptop on your company network making repeated outbound connections to an unknown IP at 3 AM. Step by step, how do you investigate and respond?",
+          "difficulty": "Intermediate",
+          "focus_guide": "Walk through checking source IP, destination reputation, running process/logs, ruling out false positives, and containing the host.",
+          "expected_concepts": ["source ip", "destination", "logs", "process", "containment", "false positive", "incident response"]
+        }
+      ]
+    },
+    {
+      "id": "frontend_developer",
+      "title": "Frontend Developer",
+      "domain": "Software Engineering",
+      "description": "Crafts accessible, responsive, high-performance user interfaces and interactive client-side web experiences.",
+      "core_skills": ["JavaScript", "HTML", "CSS", "React", "Git", "TypeScript"],
+      "secondary_skills": ["Tailwind CSS", "Next.js", "REST API", "Figma", "Unit Testing", "Accessibility"],
+      "interest_tags": ["Frontend", "Web Development", "UI/UX", "Software Engineering"],
+      "learning_resources": {
+        "beginner": [
+          {"title": "Semantic HTML, Modern CSS Grid/Flexbox & Accessibility", "type": "Course", "skills": ["HTML", "CSS", "Accessibility"]},
+          {"title": "JavaScript DOM & Async Fetch Mastery", "type": "Course", "skills": ["JavaScript", "REST API"]}
+        ],
+        "intermediate": [
+          {"title": "TypeScript & React Hooks Portfolio App", "type": "Project", "skills": ["React", "TypeScript", "Tailwind CSS"]},
+          {"title": "Component Testing with Jest / Testing Library", "type": "Course", "skills": ["Unit Testing", "Git"]}
+        ],
+        "advanced": [
+          {"title": "Server-Side Rendering & Performance Tuning with Next.js", "type": "Project", "skills": ["Next.js", "Figma"]}
+        ]
+      },
+      "interview_questions": [
+        {
+          "question": "In JavaScript, if you schedule a `setTimeout(..., 0)` and a `Promise.resolve().then(...)` inside synchronous code, in what order do they run and why?",
+          "difficulty": "Intermediate",
+          "focus_guide": "Explain the call stack running first, then the microtask queue (Promises), then macrotasks (setTimeout).",
+          "expected_concepts": ["call stack", "microtask", "promise", "callback queue", "blocking", "render", "async"]
+        },
+        {
+          "question": "What concrete HTML and CSS habits ensure a website works smoothly for someone navigating only with a keyboard or using a screen reader?",
+          "difficulty": "Beginner",
+          "focus_guide": "Mention semantic HTML tags, keyboard focus outlines, ARIA labels where needed, alt text, and color contrast.",
+          "expected_concepts": ["semantic html", "aria", "tabindex", "contrast", "alt text", "keyboard", "focus"]
+        }
+      ]
+    }
+  ]
+}
