@@ -14,13 +14,14 @@ Evidence-Aware Adaptive Question Engine:
 from __future__ import annotations
 
 import json
-import os
+import random
 import re
-import urllib.request
 from typing import Any, Dict, List
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
+
+from utils.llm_client import call_configured_llm_json, has_configured_llm
 
 
 GENERAL_INTERVIEW_BANK: Dict[str, List[Dict[str, Any]]] = {
@@ -329,80 +330,95 @@ def _build_resume_project_question(raw_project: str, role_title: str, angle_idx:
     }
 
 
-def _call_ollama_json(prompt: str, timeout: int = 8) -> Dict[str, Any] | None:
-    """Optionally call a local Ollama server when OLLAMA_MODEL is configured."""
-    model = os.getenv("OLLAMA_MODEL", "").strip()
-    if not model:
-        return None
-    base_url = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
-    body = json.dumps(
-        {
-            "model": model,
-            "messages": [{"role": "user", "content": prompt}],
-            "stream": False,
-            "format": "json",
-        }
-    ).encode("utf-8")
-    req = urllib.request.Request(
-        f"{base_url}/api/chat",
-        data=body,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        raw = json.loads(resp.read().decode("utf-8"))
-    content = raw.get("message", {}).get("content", "")
-    return json.loads(content) if content else None
-
-
 def _maybe_refine_with_openai(question_obj: Dict[str, Any], role_title: str) -> Dict[str, Any]:
-    """Optionally refine a question using OpenAI API or local Ollama if configured."""
+    """Optionally refine a question using an internal configured LLM provider (Gemini/Groq/OpenAI/Ollama)."""
+    if not has_configured_llm():
+        return question_obj
     prompt = (
         f"Rewrite or refine this technical interview prompt for a student applying as {role_title} "
         f"so it is crystal clear, natural, realistic, and easy to understand while keeping its technical depth.\n"
         f"Original prompt: {question_obj['question']}\n"
         f"Return JSON with keys: question (string), focus_guide (1-sentence string)."
     )
-    api_key = os.getenv("OPENAI_API_KEY", "").strip()
-    if api_key:
-        try:
-            body = json.dumps(
-                {
-                    "model": os.getenv("CAREERVISION_LLM_MODEL", "gpt-4o-mini"),
-                    "messages": [{"role": "user", "content": prompt}],
-                    "temperature": 0.4,
-                    "response_format": {"type": "json_object"},
-                }
-            ).encode("utf-8")
-            req = urllib.request.Request(
-                "https://api.openai.com/v1/chat/completions",
-                data=body,
-                headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"},
-                method="POST",
-            )
-            with urllib.request.urlopen(req, timeout=8) as resp:
-                raw = json.loads(resp.read().decode("utf-8"))
-            parsed = json.loads(raw["choices"][0]["message"]["content"])
-            if parsed.get("question"):
-                return {
-                    **question_obj,
-                    "question": parsed["question"],
-                    "focus_guide": parsed.get("focus_guide", question_obj.get("focus_guide", "")),
-                }
-        except Exception:
-            pass
-
-    try:
-        parsed_ollama = _call_ollama_json(prompt, timeout=6)
-        if parsed_ollama and parsed_ollama.get("question"):
-            return {
-                **question_obj,
-                "question": parsed_ollama["question"],
-                "focus_guide": parsed_ollama.get("focus_guide", question_obj.get("focus_guide", "")),
-            }
-    except Exception:
-        pass
+    parsed, _ = call_configured_llm_json(prompt, timeout=8, temperature=0.4)
+    if parsed and parsed.get("question"):
+        return {
+            **question_obj,
+            "question": parsed["question"],
+            "focus_guide": parsed.get("focus_guide", question_obj.get("focus_guide", "")),
+        }
     return question_obj
+
+
+_ANGLE_THEMES = [
+    "debugging a subtle edge case or production failure",
+    "system architecture, API contracts, and data modeling",
+    "time/space performance, caching, and scalability bottlenecks",
+    "automated testing, evaluation metrics, and reliability",
+    "security, input validation, and concurrency safety",
+    "algorithmic trade-offs and real-world engineering decisions",
+]
+
+
+def _generate_llm_interview_questions(
+    role: Dict[str, Any],
+    interview_type: str,
+    resume_projects: List[str],
+    student_skills: List[str],
+    claimed_skills: List[str],
+    past_missed_concepts: List[str],
+    excluded: set[str],
+    count: int = 5,
+) -> List[Dict[str, Any]]:
+    """Generate fresh, understandable, non-repeating Easy->Medium->Hard interview questions via configured LLM."""
+    if not has_configured_llm():
+        return []
+
+    recent_list = list(excluded)[-24:]
+    shuffled_skills = list(student_skills or [])
+    random.shuffle(shuffled_skills)
+    picked_angles = random.sample(_ANGLE_THEMES, min(3, len(_ANGLE_THEMES)))
+    session_seed = random.randint(10000, 99999)
+
+    prompt = (
+        f"Session #{session_seed}: You are an experienced, supportive technical interviewer conducting a fresh {interview_type} exam/interview "
+        f"for a CS student targeting '{role['title']}' ({role.get('domain', 'Tech')}).\n"
+        f"Student skills (prioritized subset): {', '.join(shuffled_skills[:10]) or 'Core CS fundamentals'}\n"
+        f"Unverified/claimed skills to probe: {', '.join((claimed_skills or [])[:6]) or 'None'}\n"
+        f"Previously missed concepts to reinforce: {', '.join(list(dict.fromkeys(past_missed_concepts or []))[:5]) or 'None'}\n"
+        f"Resume projects: {'; '.join([p[:140] for p in (resume_projects or [])[:3]]) or 'General CS coursework/projects'}\n"
+        f"Focus themes for THIS exam session: {'; '.join(picked_angles)}.\n"
+        f"STRICT UNIQUENESS REQUIREMENT — DO NOT repeat or paraphrase ANY of these already-asked questions:\n"
+        + ("\n".join(f"- {p[:160]}" for p in recent_list) if recent_list else "- None")
+        + "\n\n"
+        f"Generate exactly {count} completely NEW, crystal-clear, easy-to-understand questions progressing across Easy, Medium, and Hard difficulty.\n"
+        "Each question should be 1-2 natural spoken sentences a college CS student can immediately understand.\n"
+        "Return strict JSON: {\"questions\": [{\"question\": \"...\", \"difficulty\": \"Easy|Medium|Hard|Skill-Adaptive (SkillName)\", "
+        "\"focus_guide\": \"1-sentence tip on what a good answer covers\", "
+        "\"expected_concepts\": [\"concept1\", \"concept2\", \"concept3\", \"concept4\"]}]}"
+    )
+    parsed, provider_label = call_configured_llm_json(prompt, timeout=16, temperature=0.85)
+    raw_items = (parsed or {}).get("questions") if isinstance(parsed, dict) else None
+    if not isinstance(raw_items, list):
+        return []
+
+    valid: List[Dict[str, Any]] = []
+    for item in raw_items:
+        if not isinstance(item, dict):
+            continue
+        q_text = str(item.get("question", "")).strip()
+        if len(q_text) < 15 or q_text in excluded:
+            continue
+        concepts = [str(c).strip() for c in (item.get("expected_concepts") or []) if str(c).strip()]
+        valid.append(
+            {
+                "question": q_text,
+                "difficulty": str(item.get("difficulty") or f"AI-Adaptive ({provider_label})"),
+                "focus_guide": str(item.get("focus_guide") or "Explain core reasoning, a concrete example, and key trade-offs."),
+                "expected_concepts": concepts[:6] or ["design", "trade-off", "example", "testing"],
+            }
+        )
+    return valid
 
 
 def get_questions_for_role(
@@ -424,11 +440,25 @@ def get_questions_for_role(
     """
     excluded = {p.strip() for p in (exclude_prompts or []) if p.strip()}
 
+    # Use internal LLM first when configured so students get truly fresh, context-aware questions every attempt
+    llm_questions = _generate_llm_interview_questions(
+        role=role,
+        interview_type=interview_type,
+        resume_projects=resume_projects or [],
+        student_skills=student_skills or [],
+        claimed_skills=claimed_skills or [],
+        past_missed_concepts=past_missed_concepts or [],
+        excluded=excluded,
+        count=5,
+    )
+    if len(llm_questions) >= 3:
+        return llm_questions[:6]
+
     if interview_type in ("HR", "Behavioral"):
         pool = list(GENERAL_INTERVIEW_BANK.get(interview_type, GENERAL_INTERVIEW_BANK["Behavioral"]))
         fresh = [q for q in pool if q["question"].strip() not in excluded]
         reused = [q for q in pool if q["question"].strip() in excluded]
-        ordered = fresh + reused
+        ordered = llm_questions + fresh + reused
         if rotate_offset and len(ordered) > 1:
             shift = rotate_offset % len(ordered)
             ordered = ordered[shift:] + ordered[:shift]
@@ -490,7 +520,7 @@ def get_questions_for_role(
         shift = rotate_offset % len(fresh)
         fresh = fresh[shift:] + fresh[:shift]
 
-    ordered = fresh + reused
+    ordered = llm_questions + fresh + reused
     if interview_type == "Resume-Based":
         return ordered[:4]
     return ordered[:6]
@@ -726,33 +756,22 @@ def evaluate_interview_answer(
             "feedback": ["Please enter an answer before submitting."],
         }
 
-    api_key = os.getenv("OPENAI_API_KEY", "").strip()
-    if use_llm_if_available and api_key:
-        try:
-            return _evaluate_with_openai(question_obj, answer, role_title, api_key)
-        except Exception as exc:
-            result = _evaluate_locally(question_obj, answer, role_title)
-            result["feedback"].insert(0, f"LLM API unavailable ({exc}); evaluated via local rubric.")
-            return result
-
-    if use_llm_if_available and os.getenv("OLLAMA_MODEL", "").strip():
-        try:
-            prompt = (
-                f"Evaluate this candidate answer for {role_title}.\n"
-                f"Question: {question_obj['question']}\n"
-                f"Expected concepts: {', '.join(question_obj.get('expected_concepts', []))}\n"
-                f"Answer: {answer}\n"
-                "Respond strictly as JSON with keys: overall_score, relevance_score, completeness_score, "
-                "clarity_score, metrics (technical_accuracy, semantic_relevance, conceptual_understanding, "
-                "communication, problem_solving, assessment_confidence), covered_concepts, missed_concepts, feedback."
-            )
-            parsed = _call_ollama_json(prompt, timeout=12)
-            if parsed and "overall_score" in parsed:
-                parsed["mode"] = f"Local LLM ({os.getenv('OLLAMA_MODEL')})"
-                parsed["word_count"] = len(re.findall(r"\b\w+\b", answer))
-                return parsed
-        except Exception:
-            pass
+    if use_llm_if_available and has_configured_llm():
+        prompt = (
+            f"You are a supportive senior technical interviewer evaluating a student for {role_title}.\n"
+            f"Question: {question_obj['question']}\n"
+            f"Expected concepts: {', '.join(question_obj.get('expected_concepts', []))}\n"
+            f"Candidate answer: {answer}\n\n"
+            "Respond strictly as JSON with keys: overall_score (0-100), relevance_score (0-100), "
+            "completeness_score (0-100), clarity_score (0-100), metrics (object with technical_accuracy, "
+            "semantic_relevance, conceptual_understanding, communication, problem_solving, assessment_confidence), "
+            "covered_concepts (list), missed_concepts (list), feedback (list of 2-4 concise, encouraging strings)."
+        )
+        parsed, provider_label = call_configured_llm_json(prompt, timeout=18, temperature=0.2)
+        if parsed and "overall_score" in parsed:
+            parsed["mode"] = provider_label
+            parsed["word_count"] = len(re.findall(r"\b\w+\b", answer))
+            return parsed
 
     return _evaluate_locally(question_obj, answer, role_title)
 
@@ -773,9 +792,34 @@ def build_adaptive_followup(
     prev_question: Dict[str, Any],
     prev_eval: Dict[str, Any],
     role_title: str,
+    prev_answer: str = "",
 ) -> Dict[str, Any]:
     missed = prev_eval.get("missed_concepts", [])
     score = prev_eval.get("overall_score", 0.0)
+
+    if has_configured_llm():
+        goal = (
+            f"probe the missed idea(s) {', '.join(missed[:3])}"
+            if (missed and score < 78)
+            else "challenge the student on a practical scaling or trade-off scenario"
+        )
+        prompt = (
+            f"You are a supportive technical interviewer interviewing a student for {role_title}.\n"
+            f"Previous question: {prev_question.get('question', '')}\n"
+            f"Candidate answer: {prev_answer[:700] or '(short answer)'}\n"
+            f"Score: {score}/100. Goal: {goal}.\n"
+            "Write ONE crystal-clear conversational follow-up question (1-2 sentences) directly referencing what the candidate said.\n"
+            "Return strict JSON: {\"question\": \"...\", \"focus_guide\": \"...\", \"expected_concepts\": [\"c1\", \"c2\", \"c3\"]}"
+        )
+        parsed, _ = call_configured_llm_json(prompt, timeout=10, temperature=0.55)
+        if parsed and str(parsed.get("question", "")).strip():
+            concepts = [str(c).strip() for c in (parsed.get("expected_concepts") or []) if str(c).strip()]
+            return {
+                "question": str(parsed["question"]).strip(),
+                "difficulty": "Adaptive Stretch" if score >= 78 else "Adaptive Follow-up",
+                "focus_guide": str(parsed.get("focus_guide") or "Build directly on your previous answer with a concrete example."),
+                "expected_concepts": concepts[:5] or (missed[:4] + ["trade-off", "example"]),
+            }
 
     if missed and score < 78:
         for m in missed:
@@ -807,6 +851,81 @@ def build_adaptive_followup(
         "focus_guide": "Pick one concrete bottleneck (e.g., database queries, memory, API latency) and explain your fix + monitoring plan.",
         "expected_concepts": ["bottleneck", "latency", "monitoring", "scaling", "trade-off", "testing"],
     }
+
+
+def build_adaptive_next_question(
+    prev_question: Dict[str, Any],
+    prev_eval: Dict[str, Any],
+    role_title: str,
+    prev_answer: str = "",
+    student_skills: List[str] | None = None,
+    claimed_skills: List[str] | None = None,
+    asked_prompts: List[str] | None = None,
+    fallback_question: Dict[str, Any] | None = None,
+) -> Dict[str, Any]:
+    """
+    Real-time adaptive question engine used during both Proctored Exams (Assessment)
+    and Live Adaptive interviews:
+    - Score >= 78 -> step UP difficulty (Hard / scale / edge-case / architecture challenge)
+    - 45 <= Score < 78 -> Medium follow-up or unverified skill probe
+    - Score < 45 -> step DOWN to Easy foundational remediation on missed concepts
+    """
+    score = float(prev_eval.get("overall_score", 0.0) or 0.0)
+    missed = prev_eval.get("missed_concepts", [])
+    excluded = {p.strip() for p in (asked_prompts or []) if p and p.strip()}
+
+    if score >= 78:
+        next_tier = "Hard"
+        directive = (
+            "The student answered strongly. Step UP to a Hard, realistic scenario testing scale, failure recovery, "
+            "memory/latency trade-offs, or subtle edge cases on their next target skill."
+        )
+    elif score >= 45:
+        next_tier = "Medium"
+        directive = (
+            f"The student missed {', '.join(missed[:3]) or 'some details'}. Probe deeper at Medium difficulty "
+            "by connecting what they said to an unverified skill or practical debugging scenario."
+        )
+    else:
+        next_tier = "Easy"
+        directive = (
+            f"The student struggled ({score}/100). Step DOWN to an encouraging, crystal-clear Easy foundational question "
+            f"that helps them demonstrate core understanding of {', '.join(missed[:2]) or 'the fundamentals'}."
+        )
+
+    if has_configured_llm():
+        seed_num = random.randint(1000, 9999)
+        target_skills = list(dict.fromkeys((claimed_skills or []) + (student_skills or [])))
+        random.shuffle(target_skills)
+        prompt = (
+            f"Adaptive Exam Turn (Seed #{seed_num}) for {role_title}.\n"
+            f"Previous Question: {prev_question.get('question', '')}\n"
+            f"Student Answer: {prev_answer[:700] or '(brief)'}\n"
+            f"Previous Score: {score}/100. Target Difficulty: {next_tier}.\n"
+            f"Adaptation Directive: {directive}\n"
+            f"Candidate Skills: {', '.join(target_skills[:8]) or 'Core CS'}\n"
+            f"NEVER repeat or paraphrase any of these already-asked prompts:\n"
+            + ("\n".join(f"- {p[:150]}" for p in list(excluded)[-15:]) if excluded else "- None")
+            + "\n\n"
+            "Generate ONE brand-new, natural, crystal-clear question (1-2 sentences).\n"
+            'Return strict JSON: {"question": "...", "difficulty": "'
+            + next_tier
+            + '", "focus_guide": "1-sentence tip", "expected_concepts": ["c1", "c2", "c3", "c4"]}'
+        )
+        parsed, provider = call_configured_llm_json(prompt, timeout=12, temperature=0.8)
+        q_txt = str((parsed or {}).get("question", "")).strip()
+        if len(q_txt) >= 15 and q_txt not in excluded:
+            concepts = [str(c).strip() for c in (parsed.get("expected_concepts") or []) if str(c).strip()]
+            return {
+                "question": q_txt,
+                "difficulty": f"Adaptive {next_tier} ({provider})",
+                "focus_guide": str(parsed.get("focus_guide") or "State the core principle, concrete example, and trade-off."),
+                "expected_concepts": concepts[:6] or (missed[:4] + ["trade-off", "example"]),
+            }
+
+    if fallback_question and fallback_question.get("question", "").strip() not in excluded:
+        return {**fallback_question, "difficulty": f"Adaptive {next_tier} ({fallback_question.get('difficulty', 'Core')})"}
+    return build_adaptive_followup(prev_question, prev_eval, role_title, prev_answer=prev_answer)
 
 
 def summarize_interview_session(transcript: List[Dict[str, Any]]) -> Dict[str, Any]:

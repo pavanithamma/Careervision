@@ -84,8 +84,9 @@ export default function ProctoringPage({ data, onLaunchExam }) {
     if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
       try {
         await document.documentElement.requestFullscreen();
+        await navigator.keyboard?.lock?.(['Escape']).catch(() => {});
       } catch {
-        // Fallback: LiveExamShell still runs in full-viewport distraction-free layout
+        // Fallback overlay in LiveExamShell will prompt locked fullscreen before revealing questions
       }
     }
     const roleObj = (roles || []).find((r) => r.id === roleId) || roles?.[0];
@@ -152,7 +153,7 @@ export default function ProctoringPage({ data, onLaunchExam }) {
             </div>
           </div>
 
-          <div className="rounded-xl overflow-hidden bg-slate-900 aspect-video flex items-center justify-center relative">
+          <div className="rounded-2xl overflow-hidden bg-[var(--cv-soft)] border border-[var(--cv-border)] aspect-video flex items-center justify-center relative">
             <video
               ref={videoRef}
               autoPlay
@@ -161,13 +162,13 @@ export default function ProctoringPage({ data, onLaunchExam }) {
               className={`w-full h-full object-cover ${cameraReady ? 'block' : 'hidden'}`}
             />
             {!cameraReady && (
-              <div className="text-slate-400 text-xs flex flex-col items-center gap-2">
-                <Camera className="w-6 h-6" />
+              <div className="text-[var(--cv-muted)] text-xs flex flex-col items-center gap-2 font-medium">
+                <Camera className="w-6 h-6 text-[#8B4F67] dark:text-[#D6BCCF]" />
                 <span>Click &ldquo;Test Camera&rdquo; below before launching the exam</span>
               </div>
             )}
             {cameraReady && (
-              <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-semibold inline-flex items-center gap-1">
+              <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-[#8B4F67] text-[#F2EAEF] text-[11px] font-semibold inline-flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Camera Ready
               </span>
             )}

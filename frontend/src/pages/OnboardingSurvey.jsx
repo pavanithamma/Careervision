@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ArrowRight, BookOpen, FileUp, GraduationCap, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, FileUp, GraduationCap } from 'lucide-react';
 import { api } from '../api';
+import { DoodleBrandLogo } from '../components/CareerDoodles';
 
 const INTEREST_OPTIONS = [
   'Machine Learning',
@@ -88,12 +89,10 @@ export default function OnboardingSurvey({ data, onCompleted }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-      <div className="max-w-3xl w-full bg-white rounded-3xl border border-slate-200 p-8 shadow-sm space-y-6">
+    <div className="min-h-screen flex items-center justify-center p-6">
+      <div className="max-w-3xl w-full cv-glass-card rounded-3xl p-8 shadow-xl space-y-6 cv-page-enter">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-blue-600 to-violet-600 flex items-center justify-center text-white">
-            <Sparkles className="w-5 h-5" />
-          </div>
+          <DoodleBrandLogo size={42} />
           <div>
             <h2 className="text-xl font-bold text-slate-900">
               Welcome, {profile?.full_name || 'Student'}! Let&apos;s personalize CareerVision

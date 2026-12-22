@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Tuple
 
 import networkx as nx
 
 from modules.career_recommender import load_career_roles
+from utils.llm_client import call_configured_llm_json, has_configured_llm
 from utils.skill_extractor import get_skill_category_map, normalize_skill_list
 
 QUIZ_DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "skill_quizzes.json"
@@ -29,6 +30,7 @@ def load_skill_quizzes(path: Path = QUIZ_DATA_PATH) -> Dict[str, List[Dict[str, 
 def get_available_quiz_topics(
     claimed_skills: List[str] | None = None,
     demonstrated_skills: List[str] | None = None,
+    custom_quizzes: Optional[Dict[str, List[Dict[str, Any]]]] = None,
 ) -> List[Dict[str, Any]]:
     """
     Return verification quizzes ordered adaptively:
@@ -37,6 +39,8 @@ def get_available_quiz_topics(
     3. Already-demonstrated skills (available for reassessment)
     """
     quizzes = load_skill_quizzes()
+    if custom_quizzes:
+        quizzes = {**quizzes, **custom_quizzes}
     claimed_set = set(claimed_skills or [])
     demo_set = set(demonstrated_skills or [])
 
@@ -69,13 +73,60 @@ def get_available_quiz_topics(
     return topics
 
 
-def grade_skill_quiz(skill: str, selected_indices: List[int]) -> Dict[str, Any]:
+def generate_fresh_skill_quiz(skill: str, exclude_questions: List[str] | None = None) -> Tuple[List[Dict[str, Any]], str]:
+    """
+    Generate 4 fresh, understandable MCQ verification questions for `skill` using
+    the configured internal LLM provider. Returns `(questions, provider_label)` or
+    `([], "")` when offline/unavailable.
+    """
+    if not has_configured_llm():
+        return [], ""
+    avoid = [q.strip() for q in (exclude_questions or []) if q.strip()][:8]
+    prompt = (
+        f"Create 4 clear, practical multiple-choice technical verification questions for the skill '{skill}' "
+        "aimed at a Computer Science undergraduate student.\n"
+        "Questions must be unambiguous, practical, and solvable without trick wording.\n"
+        + ("Do NOT repeat these prior questions:\n" + "\n".join(f"- {q}" for q in avoid) + "\n\n" if avoid else "")
+        + 'Return strict JSON: {"questions": [{"question": "...", "options": ["A", "B", "C", "D"], "answer_index": 0}]}'
+    )
+    parsed, provider = call_configured_llm_json(prompt, timeout=14, temperature=0.65)
+    items = (parsed or {}).get("questions") if isinstance(parsed, dict) else None
+    if not isinstance(items, list):
+        return [], ""
+
+    clean: List[Dict[str, Any]] = []
+    avoid_set = set(avoid)
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        q_txt = str(item.get("question", "")).strip()
+        opts = [str(o).strip() for o in (item.get("options") or []) if str(o).strip()]
+        ans_idx = item.get("answer_index", -1)
+        if (
+            len(q_txt) >= 12
+            and q_txt not in avoid_set
+            and len(opts) >= 3
+            and isinstance(ans_idx, int)
+            and 0 <= ans_idx < len(opts)
+        ):
+            clean.append({"question": q_txt, "options": opts[:4], "answer_index": ans_idx})
+    return clean[:5], provider
+
+
+def grade_skill_quiz(
+    skill: str,
+    selected_indices: List[int],
+    custom_questions: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
     """
     Evaluate a student's answers on a skill verification quiz and compute
     resulting proficiency level and confidence score.
     """
-    quizzes = load_skill_quizzes()
-    questions = quizzes.get(skill, [])
+    if custom_questions:
+        questions = custom_questions
+    else:
+        quizzes = load_skill_quizzes()
+        questions = quizzes.get(skill, [])
     if not questions:
         raise ValueError(f"No verification quiz found for '{skill}'.")
 

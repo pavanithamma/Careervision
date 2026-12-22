@@ -1,0 +1,490 @@
+{
+  "metadata": {
+    "generated_at_epoch": 1797518386,
+    "total_elapsed_s": 37.41,
+    "llm_configured": true,
+    "groq_model": "openai/gpt-oss-20b"
+  },
+  "experiment_a_career_recommendation": {
+    "n_profiles": 24,
+    "n_roles": 10,
+    "models": {
+      "B1_WorkStyle_Interest_Only": {
+        "all_24_profiles": {
+          "precision_at_1": 0.9167,
+          "hit_at_3": 0.9583,
+          "mrr_at_5": 0.941,
+          "ndcg_at_5": 0.9306
+        },
+        "cold_start_6_profiles": {
+          "precision_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "mrr_at_5": 1.0,
+          "ndcg_at_5": 0.9329
+        },
+        "evidence_disambig_4_profiles": {
+          "precision_at_1": 0.5,
+          "hit_at_3": 0.75,
+          "mrr_at_5": 0.6458,
+          "ndcg_at_5": 0.8071
+        }
+      },
+      "B2_Lexical_TFIDF_Only": {
+        "all_24_profiles": {
+          "precision_at_1": 0.875,
+          "hit_at_3": 1.0,
+          "mrr_at_5": 0.9306,
+          "ndcg_at_5": 0.9542
+        },
+        "cold_start_6_profiles": {
+          "precision_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "mrr_at_5": 1.0,
+          "ndcg_at_5": 0.9816
+        },
+        "evidence_disambig_4_profiles": {
+          "precision_at_1": 0.5,
+          "hit_at_3": 1.0,
+          "mrr_at_5": 0.7083,
+          "ndcg_at_5": 0.8623
+        }
+      },
+      "B3_Flat_Skill_Overlap": {
+        "all_24_profiles": {
+          "precision_at_1": 0.875,
+          "hit_at_3": 0.9583,
+          "mrr_at_5": 0.9181,
+          "ndcg_at_5": 0.926
+        },
+        "cold_start_6_profiles": {
+          "precision_at_1": 0.8333,
+          "hit_at_3": 0.8333,
+          "mrr_at_5": 0.8667,
+          "ndcg_at_5": 0.8464
+        },
+        "evidence_disambig_4_profiles": {
+          "precision_at_1": 0.5,
+          "hit_at_3": 1.0,
+          "mrr_at_5": 0.7083,
+          "ndcg_at_5": 0.8623
+        }
+      },
+      "B4_CV_ClaimedOnly_NoWorkStyle": {
+        "all_24_profiles": {
+          "precision_at_1": 0.9167,
+          "hit_at_3": 1.0,
+          "mrr_at_5": 0.9583,
+          "ndcg_at_5": 0.9681
+        },
+        "cold_start_6_profiles": {
+          "precision_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "mrr_at_5": 1.0,
+          "ndcg_at_5": 0.9796
+        },
+        "evidence_disambig_4_profiles": {
+          "precision_at_1": 0.5,
+          "hit_at_3": 1.0,
+          "mrr_at_5": 0.75,
+          "ndcg_at_5": 0.8984
+        }
+      },
+      "CV_Full_EvidenceAware_WorkStyle": {
+        "all_24_profiles": {
+          "precision_at_1": 0.9583,
+          "hit_at_3": 1.0,
+          "mrr_at_5": 0.9792,
+          "ndcg_at_5": 0.9781
+        },
+        "cold_start_6_profiles": {
+          "precision_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "mrr_at_5": 1.0,
+          "ndcg_at_5": 0.9796
+        },
+        "evidence_disambig_4_profiles": {
+          "precision_at_1": 0.75,
+          "hit_at_3": 1.0,
+          "mrr_at_5": 0.875,
+          "ndcg_at_5": 0.9492
+        }
+      }
+    },
+    "verification_score_sensitivity": {
+      "n_verified_profiles": 18,
+      "mean_score_claimed_no_workstyle": 65.44,
+      "mean_score_full_evidence_workstyle": 75.37,
+      "mean_delta_points": 9.93
+    }
+  },
+  "experiment_b_interview_calibration": {
+    "n_responses": 18,
+    "evaluators": {
+      "B1_Pure_TFIDF_Cosine": {
+        "mae": 21.69,
+        "rmse": 25.5,
+        "pearson_r": 0.8208,
+        "spearman_rho": 0.7001,
+        "tier_accuracy_pct": 55.6,
+        "mean_latency_ms": 4.62
+      },
+      "B2_Concept_Keyword_Hit": {
+        "mae": 17.27,
+        "rmse": 20.0,
+        "pearson_r": 0.9183,
+        "spearman_rho": 0.9195,
+        "tier_accuracy_pct": 72.2,
+        "mean_latency_ms": 0.02
+      },
+      "CV_Offline_Hybrid_Rubric": {
+        "mae": 8.99,
+        "rmse": 10.78,
+        "pearson_r": 0.9447,
+        "spearman_rho": 0.9183,
+        "tier_accuracy_pct": 88.9,
+        "mean_latency_ms": 3.67
+      },
+      "CV_Live_Groq_LLM": {
+        "mae": 6.5,
+        "rmse": 8.26,
+        "pearson_r": 0.9665,
+        "spearman_rho": 0.926,
+        "tier_accuracy_pct": 88.9,
+        "mean_latency_ms": 1726.42,
+        "provider_sample": "LLM Evaluator (Groq openai/gpt-oss-20b)",
+        "fallback_count": 0
+      }
+    },
+    "tier_means": {
+      "Weak": {
+        "human_target": 21.5,
+        "tfidf_baseline": 9.6,
+        "keyword_baseline": 5.5,
+        "cv_offline_hybrid": 20.1,
+        "cv_live_llm": 17.0
+      },
+      "Moderate": {
+        "human_target": 61.7,
+        "tfidf_baseline": 50.2,
+        "keyword_baseline": 62.5,
+        "cv_offline_hybrid": 56.9,
+        "cv_live_llm": 72.5
+      },
+      "Strong": {
+        "human_target": 90.8,
+        "tfidf_baseline": 55.2,
+        "keyword_baseline": 100.0,
+        "cv_offline_hybrid": 80.9,
+        "cv_live_llm": 88.7
+      }
+    }
+  },
+  "experiment_c_remediation_uplift": {
+    "n_roles_evaluated": 10,
+    "mean_baseline_score": 37.3,
+    "mean_gain_plus_1_skill": 7.9,
+    "mean_gain_plus_2_skills": 15.9,
+    "mean_gain_plus_3_skills": 24.1,
+    "role_uplifts": [
+      {
+        "role_id": "ml_engineer",
+        "role_title": "Machine Learning Engineer",
+        "baseline_score": 36.3,
+        "score_plus_1": 43.9,
+        "score_plus_2": 50.7,
+        "score_plus_3": 57.6,
+        "gain_1": 7.6,
+        "gain_2": 14.4,
+        "gain_3": 21.3
+      },
+      {
+        "role_id": "data_scientist",
+        "role_title": "Data Scientist",
+        "baseline_score": 35.2,
+        "score_plus_1": 41.7,
+        "score_plus_2": 48.5,
+        "score_plus_3": 55.9,
+        "gain_1": 6.5,
+        "gain_2": 13.3,
+        "gain_3": 20.7
+      },
+      {
+        "role_id": "data_analyst",
+        "role_title": "Data Analyst",
+        "baseline_score": 38.0,
+        "score_plus_1": 45.6,
+        "score_plus_2": 55.3,
+        "score_plus_3": 63.4,
+        "gain_1": 7.6,
+        "gain_2": 17.3,
+        "gain_3": 25.4
+      },
+      {
+        "role_id": "backend_developer",
+        "role_title": "Backend Software Engineer",
+        "baseline_score": 37.3,
+        "score_plus_1": 45.0,
+        "score_plus_2": 53.0,
+        "score_plus_3": 61.3,
+        "gain_1": 7.7,
+        "gain_2": 15.7,
+        "gain_3": 24.0
+      },
+      {
+        "role_id": "fullstack_developer",
+        "role_title": "Full Stack Developer",
+        "baseline_score": 33.9,
+        "score_plus_1": 41.2,
+        "score_plus_2": 48.0,
+        "score_plus_3": 54.9,
+        "gain_1": 7.3,
+        "gain_2": 14.1,
+        "gain_3": 21.0
+      },
+      {
+        "role_id": "ai_nlp_engineer",
+        "role_title": "AI / NLP Engineer",
+        "baseline_score": 36.8,
+        "score_plus_1": 45.9,
+        "score_plus_2": 53.9,
+        "score_plus_3": 62.4,
+        "gain_1": 9.1,
+        "gain_2": 17.1,
+        "gain_3": 25.6
+      },
+      {
+        "role_id": "cloud_devops_engineer",
+        "role_title": "Cloud & DevOps Engineer",
+        "baseline_score": 37.0,
+        "score_plus_1": 44.7,
+        "score_plus_2": 53.1,
+        "score_plus_3": 61.4,
+        "gain_1": 7.7,
+        "gain_2": 16.1,
+        "gain_3": 24.4
+      },
+      {
+        "role_id": "data_engineer",
+        "role_title": "Data Engineer",
+        "baseline_score": 38.8,
+        "score_plus_1": 47.1,
+        "score_plus_2": 55.1,
+        "score_plus_3": 63.8,
+        "gain_1": 8.3,
+        "gain_2": 16.3,
+        "gain_3": 25.0
+      },
+      {
+        "role_id": "cybersecurity_analyst",
+        "role_title": "Cybersecurity Analyst",
+        "baseline_score": 41.9,
+        "score_plus_1": 51.6,
+        "score_plus_2": 61.2,
+        "score_plus_3": 71.3,
+        "gain_1": 9.7,
+        "gain_2": 19.3,
+        "gain_3": 29.4
+      },
+      {
+        "role_id": "frontend_developer",
+        "role_title": "Frontend Developer",
+        "baseline_score": 37.6,
+        "score_plus_1": 45.2,
+        "score_plus_2": 53.3,
+        "score_plus_3": 61.5,
+        "gain_1": 7.6,
+        "gain_2": 15.7,
+        "gain_3": 23.9
+      }
+    ],
+    "skill_verification_lifecycle": [
+      {
+        "skill": "Python",
+        "n_questions": 3,
+        "low_attempt": {
+          "score_pct": 0.0,
+          "status": "In Progress",
+          "conf": 0.45
+        },
+        "intermediate_attempt": {
+          "score_pct": 66.7,
+          "status": "Demonstrated",
+          "conf": 0.78
+        },
+        "mastery_attempt": {
+          "score_pct": 100.0,
+          "status": "Demonstrated",
+          "conf": 0.92
+        }
+      },
+      {
+        "skill": "SQL",
+        "n_questions": 3,
+        "low_attempt": {
+          "score_pct": 0.0,
+          "status": "In Progress",
+          "conf": 0.45
+        },
+        "intermediate_attempt": {
+          "score_pct": 66.7,
+          "status": "Demonstrated",
+          "conf": 0.78
+        },
+        "mastery_attempt": {
+          "score_pct": 100.0,
+          "status": "Demonstrated",
+          "conf": 0.92
+        }
+      },
+      {
+        "skill": "Machine Learning",
+        "n_questions": 3,
+        "low_attempt": {
+          "score_pct": 0.0,
+          "status": "In Progress",
+          "conf": 0.45
+        },
+        "intermediate_attempt": {
+          "score_pct": 66.7,
+          "status": "Demonstrated",
+          "conf": 0.78
+        },
+        "mastery_attempt": {
+          "score_pct": 100.0,
+          "status": "Demonstrated",
+          "conf": 0.92
+        }
+      },
+      {
+        "skill": "PyTorch",
+        "n_questions": 3,
+        "low_attempt": {
+          "score_pct": 0.0,
+          "status": "In Progress",
+          "conf": 0.45
+        },
+        "intermediate_attempt": {
+          "score_pct": 66.7,
+          "status": "Demonstrated",
+          "conf": 0.78
+        },
+        "mastery_attempt": {
+          "score_pct": 100.0,
+          "status": "Demonstrated",
+          "conf": 0.92
+        }
+      },
+      {
+        "skill": "RAG",
+        "n_questions": 3,
+        "low_attempt": {
+          "score_pct": 0.0,
+          "status": "In Progress",
+          "conf": 0.45
+        },
+        "intermediate_attempt": {
+          "score_pct": 66.7,
+          "status": "Demonstrated",
+          "conf": 0.78
+        },
+        "mastery_attempt": {
+          "score_pct": 100.0,
+          "status": "Demonstrated",
+          "conf": 0.92
+        }
+      }
+    ]
+  },
+  "experiment_d_sandbox_and_concurrency": {
+    "sandbox_mode": {
+      "mode": "subprocess",
+      "label": "Hardened Restricted Subprocess (AST + Stripped Env)",
+      "docker_available": false
+    },
+    "security_audit": {
+      "total_adversarial_payloads": 5,
+      "blocked_count": 5,
+      "block_rate_pct": 100.0,
+      "details": [
+        {
+          "lang": "python",
+          "blocked": true,
+          "message": "Security Policy Violation: Importing 'os' is disabled in the coding sandbox."
+        },
+        {
+          "lang": "python",
+          "blocked": true,
+          "message": "Security Policy Violation: Importing 'subprocess' is disabled in the coding sandbox."
+        },
+        {
+          "lang": "python",
+          "blocked": true,
+          "message": "Security Policy Violation: Builtin 'eval()' is disabled in the coding sandbox."
+        },
+        {
+          "lang": "python",
+          "blocked": true,
+          "message": "Security Policy Violation: Builtin 'open()' is disabled in the coding sandbox."
+        },
+        {
+          "lang": "java",
+          "blocked": true,
+          "message": "Security Policy Violation: 'Runtime.getRuntime' is disabled in the Java coding sandbox."
+        }
+      ]
+    },
+    "dsa_submission_benchmarks": [
+      {
+        "problem_id": "two_sum",
+        "status": "Accepted",
+        "passed": 4,
+        "total": 4,
+        "runtime_ms": 0.01
+      },
+      {
+        "problem_id": "valid_parentheses",
+        "status": "Accepted",
+        "passed": 5,
+        "total": 5,
+        "runtime_ms": 0.01
+      },
+      {
+        "problem_id": "binary_search",
+        "status": "Accepted",
+        "passed": 4,
+        "total": 4,
+        "runtime_ms": 0.01
+      }
+    ],
+    "live_server_active": true,
+    "concurrency_benchmark": [
+      {
+        "concurrent_workers": 10,
+        "total_requests": 60,
+        "success_rate_pct": 100.0,
+        "throughput_rps": 263.3,
+        "p50_ms": 29.67,
+        "p95_ms": 67.75,
+        "p99_ms": 68.39
+      },
+      {
+        "concurrent_workers": 25,
+        "total_requests": 100,
+        "success_rate_pct": 100.0,
+        "throughput_rps": 278.1,
+        "p50_ms": 86.08,
+        "p95_ms": 110.66,
+        "p99_ms": 119.0
+      },
+      {
+        "concurrent_workers": 50,
+        "total_requests": 150,
+        "success_rate_pct": 100.0,
+        "throughput_rps": 266.9,
+        "p50_ms": 164.16,
+        "p95_ms": 244.63,
+        "p99_ms": 257.78
+      }
+    ]
+  }
+}

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Award, CheckCircle2, Network, ShieldAlert, XCircle } from 'lucide-react';
+import { Award, CheckCircle2, Network, RefreshCw, ShieldAlert, XCircle } from 'lucide-react';
 import { api } from '../api';
 
-export default function SkillIntelligencePage({ data, onRefresh }) {
+export default function SkillIntelligencePage({ data, onRefresh, onNavigate }) {
   const { roles, profile } = data;
   const [selectedRoleId, setSelectedRoleId] = useState(
     roles?.find((r) => r.title === profile?.target_role)?.id || roles?.[0]?.id || 'ml_engineer'
@@ -14,6 +14,8 @@ export default function SkillIntelligencePage({ data, onRefresh }) {
   const [quizAnswers, setQuizAnswers] = useState({});
   const [quizResult, setQuizResult] = useState(null);
   const [submittingQuiz, setSubmittingQuiz] = useState(false);
+  const [generatingQuiz, setGeneratingQuiz] = useState(false);
+  const [quizInfo, setQuizInfo] = useState('');
 
   const loadIntel = async (rid) => {
     setLoading(true);
@@ -36,6 +38,28 @@ export default function SkillIntelligencePage({ data, onRefresh }) {
   }, [selectedRoleId]);
 
   const activeQuiz = intel?.quizzes?.find((q) => q.skill === activeQuizSkill);
+
+  const handleGenerateFreshQuiz = async () => {
+    if (!activeQuizSkill) return;
+    setGeneratingQuiz(true);
+    setError('');
+    setQuizInfo('');
+    try {
+      const res = await api.generateSkillQuiz(activeQuizSkill);
+      setQuizAnswers({});
+      setQuizResult(null);
+      if (res.generated) {
+        setQuizInfo(`Generated ${res.question_count} fresh questions for ${res.skill}.`);
+        await loadIntel(selectedRoleId);
+      } else {
+        setQuizInfo(res.message || 'Using curated question bank.');
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to generate new questions.');
+    } finally {
+      setGeneratingQuiz(false);
+    }
+  };
 
   const handleQuizSubmit = async (e) => {
     e.preventDefault();
@@ -71,17 +95,28 @@ export default function SkillIntelligencePage({ data, onRefresh }) {
             Distinguishes resume-claimed skills from assessment-demonstrated skills, maps a NetworkX Knowledge Graph, and prioritizes role gaps.
           </p>
         </div>
-        <select
-          value={selectedRoleId}
-          onChange={(e) => setSelectedRoleId(e.target.value)}
-          className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium"
-        >
-          {(roles || []).map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.title}
-            </option>
-          ))}
-        </select>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={selectedRoleId}
+            onChange={(e) => setSelectedRoleId(e.target.value)}
+            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium"
+          >
+            {(roles || []).map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.title}
+              </option>
+            ))}
+          </select>
+          {onNavigate && (
+            <button
+              type="button"
+              onClick={() => onNavigate('learning')}
+              className="px-3.5 py-2 rounded-xl bg-[#8B4F67] text-[#F2EAEF] hover:bg-[#3A004D] dark:hover:bg-[#9E7398] text-xs font-semibold transition"
+            >
+              Open 4-Week Roadmap →
+            </button>
+          )}
+        </div>
       </div>
 
       {error && (
@@ -153,22 +188,42 @@ export default function SkillIntelligencePage({ data, onRefresh }) {
                   <Award className="w-5 h-5 text-violet-600 shrink-0" />
                   <h3 className="font-bold text-slate-900">Skill Verification Assessment</h3>
                 </div>
-                <select
-                  value={activeQuizSkill}
-                  onChange={(e) => {
-                    setActiveQuizSkill(e.target.value);
-                    setQuizAnswers({});
-                    setQuizResult(null);
-                  }}
-                  className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold bg-white max-w-[200px]"
-                >
-                  {(intel?.quizzes || []).map((q) => (
-                    <option key={q.skill} value={q.skill}>
-                      {q.skill} ({q.badge})
-                    </option>
-                  ))}
-                </select>
+                <div className="flex items-center gap-1.5">
+                  <select
+                    value={activeQuizSkill}
+                    onChange={(e) => {
+                      setActiveQuizSkill(e.target.value);
+                      setQuizAnswers({});
+                      setQuizResult(null);
+                      setQuizInfo('');
+                    }}
+                    className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold bg-white max-w-[170px]"
+                  >
+                    {(intel?.quizzes || []).map((q) => (
+                      <option key={q.skill} value={q.skill}>
+                        {q.skill} ({q.badge})
+                      </option>
+                    ))}
+                  </select>
+                  {intel?.llm_enabled && (
+                    <button
+                      type="button"
+                      onClick={handleGenerateFreshQuiz}
+                      disabled={generatingQuiz || !activeQuizSkill}
+                      title="Generate fresh AI questions for this skill"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 border border-violet-200 text-xs font-semibold hover:bg-violet-100 disabled:opacity-50"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${generatingQuiz ? 'animate-spin' : ''}`} />
+                      New Set
+                    </button>
+                  )}
+                </div>
               </div>
+              {quizInfo && (
+                <div className="p-2.5 rounded-lg bg-violet-50 border border-violet-200 text-[11px] text-violet-800 font-medium">
+                  {quizInfo}
+                </div>
+              )}
 
               {activeQuiz && (
                 <form onSubmit={handleQuizSubmit} className="space-y-3">

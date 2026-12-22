@@ -104,18 +104,30 @@ def _extract_contact_hints(text: str) -> Dict[str, str]:
     }
 
 
+MAX_RESUME_BYTES = 5 * 1024 * 1024  # 5 MB upload cap
+
+
 def analyze_resume(filename: str, file_bytes: bytes) -> Dict[str, Any]:
     """
     Parse an uploaded PDF or DOCX resume and return structured insights.
 
     Raises:
-        UnsupportedFileError: If file extension is not .pdf or .docx.
+        UnsupportedFileError: If file extension, size, or magic bytes are invalid.
         PDFParseError / DOCXParseError: If extraction fails or yields empty text.
     """
+    if not file_bytes:
+        raise UnsupportedFileError("The uploaded file is empty.")
+    if len(file_bytes) > MAX_RESUME_BYTES:
+        raise UnsupportedFileError("File size exceeds the 5 MB limit. Please upload a smaller PDF or DOCX.")
+
     ext = Path(filename).suffix.lower().lstrip(".")
     if ext == "pdf":
+        if not file_bytes.lstrip().startswith(b"%PDF-"):
+            raise PDFParseError("Invalid PDF signature. Ensure the file is a genuine .pdf document.")
         parsed: ParsedDocument = extract_text_from_pdf(file_bytes)
     elif ext == "docx":
+        if not file_bytes.startswith(b"PK\x03\x04"):
+            raise DOCXParseError("Invalid DOCX signature. Ensure the file is a genuine .docx Word document.")
         parsed = extract_text_from_docx(file_bytes)
     else:
         raise UnsupportedFileError(

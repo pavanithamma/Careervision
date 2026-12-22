@@ -229,6 +229,514 @@
         {"args": [[1]], "expected": 1, "hidden": false},
         {"args": [[-5, -2, -9]], "expected": -2, "hidden": true}
       ]
+    },
+    {
+      "id": "best_time_stock",
+      "title": "Best Time to Buy and Sell Stock",
+      "difficulty": "Easy",
+      "category": "Arrays",
+      "target_time_complexity": "O(n)",
+      "target_space_complexity": "O(1)",
+      "description": "Given an array `prices` where `prices[i]` is the price of a stock on day `i`, return the maximum profit you can achieve from one buy and one future sell. Return `0` if no profit is possible.",
+      "examples": [
+        {"input": "prices = [7,1,5,3,6,4]", "output": "5"},
+        {"input": "prices = [7,6,4,3,1]", "output": "0"}
+      ],
+      "hints": [
+        "Track the minimum buying price seen so far as you scan left to right.",
+        "At each day, compute `price - min_price` and update the best profit."
+      ],
+      "function_name": "max_profit",
+      "starter_code": {
+        "python": "def max_profit(prices):\n    # Return maximum profit from a single buy/sell transaction\n    pass\n",
+        "java": "public class Solution {\n    public static int maxProfit(int[] prices) {\n        return 0;\n    }\n}\n"
+      },
+      "java_method": "maxProfit",
+      "test_cases": [
+        {"args": [[7, 1, 5, 3, 6, 4]], "expected": 5, "hidden": false},
+        {"args": [[7, 6, 4, 3, 1]], "expected": 0, "hidden": false},
+        {"args": [[2, 4, 1, 7]], "expected": 6, "hidden": true},
+        {"args": [[5]], "expected": 0, "hidden": true}
+      ]
+    },
+    {
+      "id": "valid_anagram",
+      "title": "Valid Anagram",
+      "difficulty": "Easy",
+      "category": "Strings",
+      "target_time_complexity": "O(n)",
+      "target_space_complexity": "O(1)",
+      "description": "Given two strings `s` and `t`, return `true` if `t` is an anagram of `s`, and `false` otherwise.",
+      "examples": [
+        {"input": "s = 'anagram', t = 'nagaram'", "output": "true"},
+        {"input": "s = 'rat', t = 'car'", "output": "false"}
+      ],
+      "hints": [
+        "Anagrams have identical character frequencies.",
+        "If lengths differ, return false immediately; otherwise compare character counts."
+      ],
+      "function_name": "is_anagram",
+      "starter_code": {
+        "python": "def is_anagram(s, t):\n    # Return True if t is an anagram of s\n    pass\n",
+        "java": "import java.util.*;\n\npublic class Solution {\n    public static boolean isAnagram(String s, String t) {\n        return false;\n    }\n}\n"
+      },
+      "java_method": "isAnagram",
+      "test_cases": [
+        {"args": ["anagram", "nagaram"], "expected": true, "hidden": false},
+        {"args": ["rat", "car"], "expected": false, "hidden": false},
+        {"args": ["a", "ab"], "expected": false, "hidden": true},
+        {"args": ["listen", "silent"], "expected": true, "hidden": true}
+      ]
+    },
+    {
+      "id": "move_zeroes",
+      "title": "Move Zeroes",
+      "difficulty": "Easy",
+      "category": "Two Pointers",
+      "target_time_complexity": "O(n)",
+      "target_space_complexity": "O(1)",
+      "description": "Given an integer array `nums`, move all `0`s to the end of it while maintaining the relative order of the non-zero elements, and return the resulting array.",
+      "examples": [
+        {"input": "nums = [0,1,0,3,12]", "output": "[1,3,12,0,0]"},
+        {"input": "nums = [0]", "output": "[0]"}
+      ],
+      "hints": [
+        "Use a slow write pointer for the next non-zero slot.",
+        "Fill remaining positions with zeroes or swap as you scan."
+      ],
+      "function_name": "move_zeroes",
+      "starter_code": {
+        "python": "def move_zeroes(nums):\n    # Return nums with all zeroes shifted to the end\n    pass\n",
+        "java": "public class Solution {\n    public static int[] moveZeroes(int[] nums) {\n        return nums;\n    }\n}\n"
+      },
+      "java_method": "moveZeroes",
+      "test_cases": [
+        {"args": [[0, 1, 0, 3, 12]], "expected": [1, 3, 12, 0, 0], "hidden": false},
+        {"args": [[0]], "expected": [0], "hidden": false},
+        {"args": [[4, 2, 0, 0, 1]], "expected": [4, 2, 1, 0, 0], "hidden": true},
+        {"args": [[1, 2, 3]], "expected": [1, 2, 3], "hidden": true}
+      ]
+    },
+    {
+      "id": "majority_element",
+      "title": "Majority Element",
+      "difficulty": "Easy",
+      "category": "Arrays",
+      "target_time_complexity": "O(n)",
+      "target_space_complexity": "O(1)",
+      "description": "Given an array `nums` of size `n`, return the majority element — the element that appears strictly more than `floor(n / 2)` times. You may assume the majority element always exists.",
+      "examples": [
+        {"input": "nums = [3,2,3]", "output": "3"},
+        {"input": "nums = [2,2,1,1,1,2,2]", "output": "2"}
+      ],
+      "hints": [
+        "Boyer-Moore Voting Algorithm tracks a candidate and a counter in O(1) extra space."
+      ],
+      "function_name": "majority_element",
+      "starter_code": {
+        "python": "def majority_element(nums):\n    # Return the element appearing > n // 2 times\n    pass\n",
+        "java": "public class Solution {\n    public static int majorityElement(int[] nums) {\n        return 0;\n    }\n}\n"
+      },
+      "java_method": "majorityElement",
+      "test_cases": [
+        {"args": [[3, 2, 3]], "expected": 3, "hidden": false},
+        {"args": [[2, 2, 1, 1, 1, 2, 2]], "expected": 2, "hidden": false},
+        {"args": [[9]], "expected": 9, "hidden": true},
+        {"args": [[6, 5, 5]], "expected": 5, "hidden": true}
+      ]
+    },
+    {
+      "id": "product_except_self",
+      "title": "Product of Array Except Self",
+      "difficulty": "Medium",
+      "category": "Arrays",
+      "target_time_complexity": "O(n)",
+      "target_space_complexity": "O(1)",
+      "description": "Given an integer array `nums`, return an array `answer` such that `answer[i]` is equal to the product of all the elements of `nums` except `nums[i]`, without using division.",
+      "examples": [
+        {"input": "nums = [1,2,3,4]", "output": "[24,12,8,6]"},
+        {"input": "nums = [-1,1,0,-3,3]", "output": "[0,0,9,0,0]"}
+      ],
+      "hints": [
+        "Compute prefix products left-to-right, then multiply by suffix products right-to-left."
+      ],
+      "function_name": "product_except_self",
+      "starter_code": {
+        "python": "def product_except_self(nums):\n    # Return product of all elements except nums[i] without division\n    pass\n",
+        "java": "public class Solution {\n    public static int[] productExceptSelf(int[] nums) {\n        return new int[nums.length];\n    }\n}\n"
+      },
+      "java_method": "productExceptSelf",
+      "test_cases": [
+        {"args": [[1, 2, 3, 4]], "expected": [24, 12, 8, 6], "hidden": false},
+        {"args": [[-1, 1, 0, -3, 3]], "expected": [0, 0, 9, 0, 0], "hidden": false},
+        {"args": [[0, 0, 2]], "expected": [0, 0, 0], "hidden": true},
+        {"args": [[2, 5]], "expected": [5, 2], "hidden": true}
+      ]
+    },
+    {
+      "id": "coin_change",
+      "title": "Coin Change",
+      "difficulty": "Medium",
+      "category": "Dynamic Programming",
+      "target_time_complexity": "O(amount * len(coins))",
+      "target_space_complexity": "O(amount)",
+      "description": "You are given an integer array `coins` representing coin denominations and an integer `amount`. Return the fewest number of coins needed to make up `amount`. If that amount cannot be made up, return `-1`.",
+      "examples": [
+        {"input": "coins = [1,2,5], amount = 11", "output": "3"},
+        {"input": "coins = [2], amount = 3", "output": "-1"}
+      ],
+      "hints": [
+        "Define dp[a] as the minimum coins to reach sum `a`, initialized to `amount + 1`."
+      ],
+      "function_name": "coin_change",
+      "starter_code": {
+        "python": "def coin_change(coins, amount):\n    # Return minimum number of coins or -1\n    pass\n",
+        "java": "import java.util.*;\n\npublic class Solution {\n    public static int coinChange(int[] coins, int amount) {\n        return -1;\n    }\n}\n"
+      },
+      "java_method": "coinChange",
+      "test_cases": [
+        {"args": [[1, 2, 5], 11], "expected": 3, "hidden": false},
+        {"args": [[2], 3], "expected": -1, "hidden": false},
+        {"args": [[1], 0], "expected": 0, "hidden": true},
+        {"args": [[1, 3, 4], 6], "expected": 2, "hidden": true}
+      ]
+    },
+    {
+      "id": "search_rotated_array",
+      "title": "Search in Rotated Sorted Array",
+      "difficulty": "Medium",
+      "category": "Searching",
+      "target_time_complexity": "O(log n)",
+      "target_space_complexity": "O(1)",
+      "description": "Given an integer array `nums` sorted in ascending order and rotated at an unknown pivot, return the index of `target` if it is in `nums`, or `-1` if it is not.",
+      "examples": [
+        {"input": "nums = [4,5,6,7,0,1,2], target = 0", "output": "4"},
+        {"input": "nums = [4,5,6,7,0,1,2], target = 3", "output": "-1"}
+      ],
+      "hints": [
+        "At any midpoint `mid`, at least one half (`[left..mid]` or `[mid..right]`) is strictly sorted.",
+        "Check if `target` lies inside the sorted half to discard the other half."
+      ],
+      "function_name": "search_rotated",
+      "starter_code": {
+        "python": "def search_rotated(nums, target):\n    # Return index of target in rotated sorted array or -1\n    pass\n",
+        "java": "public class Solution {\n    public static int searchRotated(int[] nums, int target) {\n        return -1;\n    }\n}\n"
+      },
+      "java_method": "searchRotated",
+      "test_cases": [
+        {"args": [[4, 5, 6, 7, 0, 1, 2], 0], "expected": 4, "hidden": false},
+        {"args": [[4, 5, 6, 7, 0, 1, 2], 3], "expected": -1, "hidden": false},
+        {"args": [[1], 0], "expected": -1, "hidden": true},
+        {"args": [[5, 1, 3], 5], "expected": 0, "hidden": true}
+      ]
+    },
+    {
+      "id": "container_most_water",
+      "title": "Container With Most Water",
+      "difficulty": "Medium",
+      "category": "Two Pointers",
+      "target_time_complexity": "O(n)",
+      "target_space_complexity": "O(1)",
+      "description": "Given an integer array `height` of length `n`, find two lines that together with the x-axis form a container holding the maximum amount of water, and return that maximum area.",
+      "examples": [
+        {"input": "height = [1,8,6,2,5,4,8,3,7]", "output": "49"},
+        {"input": "height = [1,1]", "output": "1"}
+      ],
+      "hints": [
+        "Start pointers at `left = 0` and `right = n - 1`.",
+        "Always move the pointer pointing to the shorter line inward."
+      ],
+      "function_name": "max_area",
+      "starter_code": {
+        "python": "def max_area(height):\n    # Return maximum trapped water area between two vertical lines\n    pass\n",
+        "java": "public class Solution {\n    public static int maxArea(int[] height) {\n        return 0;\n    }\n}\n"
+      },
+      "java_method": "maxArea",
+      "test_cases": [
+        {"args": [[1, 8, 6, 2, 5, 4, 8, 3, 7]], "expected": 49, "hidden": false},
+        {"args": [[1, 1]], "expected": 1, "hidden": false},
+        {"args": [[4, 3, 2, 1, 4]], "expected": 16, "hidden": true},
+        {"args": [[1, 2, 1]], "expected": 2, "hidden": true}
+      ]
+    },
+    {
+      "id": "house_robber",
+      "title": "House Robber",
+      "difficulty": "Medium",
+      "category": "Dynamic Programming",
+      "target_time_complexity": "O(n)",
+      "target_space_complexity": "O(1)",
+      "description": "Given an integer array `nums` representing money stored at each house along a street, return the maximum amount you can collect without taking from two adjacent houses.",
+      "examples": [
+        {"input": "nums = [1,2,3,1]", "output": "4"},
+        {"input": "nums = [2,7,9,3,1]", "output": "12"}
+      ],
+      "hints": [
+        "At house `i`, best is `max(prev1, prev2 + nums[i])`."
+      ],
+      "function_name": "rob",
+      "starter_code": {
+        "python": "def rob(nums):\n    # Return max sum with no two adjacent elements chosen\n    pass\n",
+        "java": "public class Solution {\n    public static int rob(int[] nums) {\n        return 0;\n    }\n}\n"
+      },
+      "java_method": "rob",
+      "test_cases": [
+        {"args": [[1, 2, 3, 1]], "expected": 4, "hidden": false},
+        {"args": [[2, 7, 9, 3, 1]], "expected": 12, "hidden": false},
+        {"args": [[2, 1, 1, 2]], "expected": 4, "hidden": true},
+        {"args": [[5]], "expected": 5, "hidden": true}
+      ]
+    },
+    {
+      "id": "daily_temperatures",
+      "title": "Daily Temperatures",
+      "difficulty": "Medium",
+      "category": "Stacks",
+      "target_time_complexity": "O(n)",
+      "target_space_complexity": "O(n)",
+      "description": "Given an array of integers `temperatures` representing daily temperatures, return an array `answer` such that `answer[i]` is the number of days you have to wait after day `i` to get a warmer temperature (or `0` if none exists).",
+      "examples": [
+        {"input": "temperatures = [73,74,75,71,69,72,76,73]", "output": "[1,1,4,2,1,1,0,0]"},
+        {"input": "temperatures = [30,40,50,60]", "output": "[1,1,1,0]"}
+      ],
+      "hints": [
+        "Use a monotonic decreasing stack storing indices of unresolved days."
+      ],
+      "function_name": "daily_temperatures",
+      "starter_code": {
+        "python": "def daily_temperatures(temperatures):\n    # Return days until warmer temperature for each index\n    pass\n",
+        "java": "import java.util.*;\n\npublic class Solution {\n    public static int[] dailyTemperatures(int[] temperatures) {\n        return new int[temperatures.length];\n    }\n}\n"
+      },
+      "java_method": "dailyTemperatures",
+      "test_cases": [
+        {"args": [[73, 74, 75, 71, 69, 72, 76, 73]], "expected": [1, 1, 4, 2, 1, 1, 0, 0], "hidden": false},
+        {"args": [[30, 40, 50, 60]], "expected": [1, 1, 1, 0], "hidden": false},
+        {"args": [[90, 80, 70]], "expected": [0, 0, 0], "hidden": true}
+      ]
+    },
+    {
+      "id": "course_schedule_cycle",
+      "title": "Course Schedule (Cycle Detection)",
+      "difficulty": "Medium",
+      "category": "Graphs",
+      "target_time_complexity": "O(V + E)",
+      "target_space_complexity": "O(V + E)",
+      "description": "There are `numCourses` courses labeled `0` to `numCourses - 1`. Given `prerequisites` pairs `[a, b]` meaning you must take `b` before `a`, return `true` if you can finish all courses (no directed cycle).",
+      "examples": [
+        {"input": "numCourses = 2, prerequisites = [[1,0]]", "output": "true"},
+        {"input": "numCourses = 2, prerequisites = [[1,0],[0,1]]", "output": "false"}
+      ],
+      "hints": [
+        "Run Kahn's BFS topological sort with in-degrees or 3-color DFS cycle detection."
+      ],
+      "function_name": "can_finish",
+      "starter_code": {
+        "python": "def can_finish(num_courses, prerequisites):\n    # Return True if all courses can be completed without a cycle\n    pass\n",
+        "java": "import java.util.*;\n\npublic class Solution {\n    public static boolean canFinish(int numCourses, int[][] prerequisites) {\n        return false;\n    }\n}\n"
+      },
+      "java_method": "canFinish",
+      "test_cases": [
+        {"args": [2, [[1, 0]]], "expected": true, "hidden": false},
+        {"args": [2, [[1, 0], [0, 1]]], "expected": false, "hidden": false},
+        {"args": [4, [[1, 0], [2, 1], [3, 2]]], "expected": true, "hidden": true},
+        {"args": [3, [[0, 1], [1, 2], [2, 0]]], "expected": false, "hidden": true}
+      ]
+    },
+    {
+      "id": "trapping_rain_water",
+      "title": "Trapping Rain Water",
+      "difficulty": "Hard",
+      "category": "Two Pointers",
+      "target_time_complexity": "O(n)",
+      "target_space_complexity": "O(1)",
+      "description": "Given `n` non-negative integers representing an elevation map where the width of each bar is `1`, compute how much water it can trap after raining.",
+      "examples": [
+        {"input": "height = [0,1,0,2,1,0,1,3,2,1,2,1]", "output": "6"},
+        {"input": "height = [4,2,0,3,2,5]", "output": "9"}
+      ],
+      "hints": [
+        "Water above index `i` equals `max(0, min(max_left, max_right) - height[i])`.",
+        "Two pointers from both ends solve this in O(1) space."
+      ],
+      "function_name": "trap_water",
+      "starter_code": {
+        "python": "def trap_water(height):\n    # Return total trapped rainwater units\n    pass\n",
+        "java": "public class Solution {\n    public static int trapWater(int[] height) {\n        return 0;\n    }\n}\n"
+      },
+      "java_method": "trapWater",
+      "test_cases": [
+        {"args": [[0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]], "expected": 6, "hidden": false},
+        {"args": [[4, 2, 0, 3, 2, 5]], "expected": 9, "hidden": false},
+        {"args": [[3, 0, 3]], "expected": 3, "hidden": true},
+        {"args": [[1, 2, 3]], "expected": 0, "hidden": true}
+      ]
+    },
+    {
+      "id": "edit_distance",
+      "title": "Edit Distance (Levenshtein)",
+      "difficulty": "Hard",
+      "category": "Dynamic Programming",
+      "target_time_complexity": "O(m * n)",
+      "target_space_complexity": "O(m * n)",
+      "description": "Given two strings `word1` and `word2`, return the minimum number of operations required to convert `word1` to `word2` using insert, delete, or replace of a single character.",
+      "examples": [
+        {"input": "word1 = 'horse', word2 = 'ros'", "output": "3"},
+        {"input": "word1 = 'intention', word2 = 'execution'", "output": "5"}
+      ],
+      "hints": [
+        "Build a 2D DP table where dp[i][j] is the edit distance between prefixes word1[:i] and word2[:j]."
+      ],
+      "function_name": "min_distance",
+      "starter_code": {
+        "python": "def min_distance(word1, word2):\n    # Return minimum insert/delete/replace edit distance\n    pass\n",
+        "java": "public class Solution {\n    public static int minDistance(String word1, String word2) {\n        return 0;\n    }\n}\n"
+      },
+      "java_method": "minDistance",
+      "test_cases": [
+        {"args": ["horse", "ros"], "expected": 3, "hidden": false},
+        {"args": ["intention", "execution"], "expected": 5, "hidden": false},
+        {"args": ["", "abc"], "expected": 3, "hidden": true},
+        {"args": ["kitten", "sitting"], "expected": 3, "hidden": true}
+      ]
+    },
+    {
+      "id": "largest_rectangle_histogram",
+      "title": "Largest Rectangle in Histogram",
+      "difficulty": "Hard",
+      "category": "Stacks",
+      "target_time_complexity": "O(n)",
+      "target_space_complexity": "O(n)",
+      "description": "Given an array of integers `heights` representing histogram bar heights where each bar has width `1`, return the area of the largest rectangle in the histogram.",
+      "examples": [
+        {"input": "heights = [2,1,5,6,2,3]", "output": "10"},
+        {"input": "heights = [2,4]", "output": "4"}
+      ],
+      "hints": [
+        "Maintain a monotonic increasing stack of bar indices.",
+        "When a shorter bar arrives, pop taller bars and compute widths using the new stack top."
+      ],
+      "function_name": "largest_rectangle_area",
+      "starter_code": {
+        "python": "def largest_rectangle_area(heights):\n    # Return area of the largest rectangle in histogram\n    pass\n",
+        "java": "import java.util.*;\n\npublic class Solution {\n    public static int largestRectangleArea(int[] heights) {\n        return 0;\n    }\n}\n"
+      },
+      "java_method": "largestRectangleArea",
+      "test_cases": [
+        {"args": [[2, 1, 5, 6, 2, 3]], "expected": 10, "hidden": false},
+        {"args": [[2, 4]], "expected": 4, "hidden": false},
+        {"args": [[6, 2, 5, 4, 5, 1, 6]], "expected": 12, "hidden": true},
+        {"args": [[1]], "expected": 1, "hidden": true}
+      ]
+    },
+    {
+      "id": "sliding_window_maximum",
+      "title": "Sliding Window Maximum",
+      "difficulty": "Hard",
+      "category": "Strings",
+      "target_time_complexity": "O(n)",
+      "target_space_complexity": "O(k)",
+      "description": "Given an integer array `nums` and a sliding window size `k` moving one position right at a time, return an array containing the maximum value in each window.",
+      "examples": [
+        {"input": "nums = [1,3,-1,-3,5,3,6,7], k = 3", "output": "[3,3,5,5,6,7]"},
+        {"input": "nums = [1], k = 1", "output": "[1]"}
+      ],
+      "hints": [
+        "Use a double-ended queue (deque) storing indices in monotonically decreasing value order."
+      ],
+      "function_name": "max_sliding_window",
+      "starter_code": {
+        "python": "def max_sliding_window(nums, k):\n    # Return list of max values for every window of size k\n    pass\n",
+        "java": "import java.util.*;\n\npublic class Solution {\n    public static int[] maxSlidingWindow(int[] nums, int k) {\n        return new int[0];\n    }\n}\n"
+      },
+      "java_method": "maxSlidingWindow",
+      "test_cases": [
+        {"args": [[1, 3, -1, -3, 5, 3, 6, 7], 3], "expected": [3, 3, 5, 5, 6, 7], "hidden": false},
+        {"args": [[1], 1], "expected": [1], "hidden": false},
+        {"args": [[9, 10, 9, -7, -4, -8, 2, -6], 5], "expected": [10, 10, 9, 2], "hidden": true}
+      ]
+    },
+    {
+      "id": "longest_increasing_path",
+      "title": "Longest Increasing Path in a Matrix",
+      "difficulty": "Hard",
+      "category": "Graphs",
+      "target_time_complexity": "O(m * n)",
+      "target_space_complexity": "O(m * n)",
+      "description": "Given an `m x n` integer matrix, return the length of the longest strictly increasing path moving up, down, left, or right.",
+      "examples": [
+        {"input": "matrix = [[9,9,4],[6,6,8],[2,1,1]]", "output": "4"},
+        {"input": "matrix = [[3,4,5],[3,2,6],[2,2,1]]", "output": "4"}
+      ],
+      "hints": [
+        "Run DFS from every cell and memoize `dp[r][c]` because paths are strictly increasing (DAG)."
+      ],
+      "function_name": "longest_increasing_path",
+      "starter_code": {
+        "python": "def longest_increasing_path(matrix):\n    # Return length of longest strictly increasing path\n    pass\n",
+        "java": "public class Solution {\n    public static int longestIncreasingPath(int[][] matrix) {\n        return 0;\n    }\n}\n"
+      },
+      "java_method": "longestIncreasingPath",
+      "test_cases": [
+        {"args": [[[9, 9, 4], [6, 6, 8], [2, 1, 1]]], "expected": 4, "hidden": false},
+        {"args": [[[3, 4, 5], [3, 2, 6], [2, 2, 1]]], "expected": 4, "hidden": false},
+        {"args": [[[1]]], "expected": 1, "hidden": true}
+      ]
+    },
+    {
+      "id": "n_queens_count",
+      "title": "N-Queens Total Solutions",
+      "difficulty": "Hard",
+      "category": "Backtracking",
+      "target_time_complexity": "O(n!)",
+      "target_space_complexity": "O(n)",
+      "description": "Given an integer `n`, return the number of distinct ways to place `n` queens on an `n x n` chessboard such that no two queens attack each other (same row, column, or diagonal).",
+      "examples": [
+        {"input": "n = 4", "output": "2"},
+        {"input": "n = 1", "output": "1"}
+      ],
+      "hints": [
+        "Backtrack row by row while tracking occupied columns, `row - col`, and `row + col` diagonals."
+      ],
+      "function_name": "total_n_queens",
+      "starter_code": {
+        "python": "def total_n_queens(n):\n    # Return count of valid N-Queens board configurations\n    pass\n",
+        "java": "public class Solution {\n    public static int totalNQueens(int n) {\n        return 0;\n    }\n}\n"
+      },
+      "java_method": "totalNQueens",
+      "test_cases": [
+        {"args": [4], "expected": 2, "hidden": false},
+        {"args": [1], "expected": 1, "hidden": false},
+        {"args": [5], "expected": 10, "hidden": true},
+        {"args": [8], "expected": 92, "hidden": true}
+      ]
+    },
+    {
+      "id": "minimum_window_substring",
+      "title": "Minimum Window Substring",
+      "difficulty": "Hard",
+      "category": "Strings",
+      "target_time_complexity": "O(|s| + |t|)",
+      "target_space_complexity": "O(|t|)",
+      "description": "Given two strings `s` and `t`, return the minimum window substring of `s` such that every character in `t` (including duplicates) is included in the window. If no such substring exists, return `\"\"`.",
+      "examples": [
+        {"input": "s = 'ADOBECODEBANC', t = 'ABC'", "output": "BANC"},
+        {"input": "s = 'a', t = 'aa'", "output": ""}
+      ],
+      "hints": [
+        "Expand the right pointer until all required character counts from `t` are satisfied, then shrink left while valid."
+      ],
+      "function_name": "min_window",
+      "starter_code": {
+        "python": "def min_window(s, t):\n    # Return shortest substring of s containing all characters of t\n    pass\n",
+        "java": "import java.util.*;\n\npublic class Solution {\n    public static String minWindow(String s, String t) {\n        return \"\";\n    }\n}\n"
+      },
+      "java_method": "minWindow",
+      "test_cases": [
+        {"args": ["ADOBECODEBANC", "ABC"], "expected": "BANC", "hidden": false},
+        {"args": ["a", "aa"], "expected": "", "hidden": false},
+        {"args": ["a", "a"], "expected": "a", "hidden": true},
+        {"args": ["ab", "b"], "expected": "b", "hidden": true}
+      ]
     }
   ]
 }

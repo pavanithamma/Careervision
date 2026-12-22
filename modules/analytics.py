@@ -61,18 +61,40 @@ def compute_unified_analytics(
     completed_learning = sum(1 for v in learning_progress.values() if v)
     total_learning = len(learning_progress)
 
+    # Chronological score trends across attempts for Performance Over Time visualization
+    completed_sessions = [s for s in reversed(interview_sessions) if s.get("overall_score", 0) > 0]
+    interview_trend = [
+        {
+            "attempt": f"Int #{idx + 1}",
+            "score": round(float(s["overall_score"]), 1),
+            "mode": s.get("mode", "Interview"),
+            "date": (s.get("created_at") or "")[:10],
+        }
+        for idx, s in enumerate(completed_sessions)
+    ]
+
+    coding_trend = [
+        {
+            "attempt": f"DSA #{idx + 1}",
+            "pass_rate": round((sub["passed_count"] / max(1, sub["total_count"])) * 100.0, 1),
+            "problem": sub.get("problem_title", "DSA"),
+            "date": (sub.get("created_at") or "")[:10],
+        }
+        for idx, sub in enumerate(reversed(coding_submissions))
+    ]
+
     return {
         "scorecards": {
             "career_alignment": {
                 "score": career_alignment,
                 "label": top_career["title"] if top_career else "No target role",
-                "note": "Alignment between skills/interests/RIASEC and target career profile.",
+                "note": "Alignment between skills/interests/work-style and target career profile.",
             },
             "skill_proficiency": {
                 "score": skill_proficiency_pct,
                 "demonstrated_count": len(demonstrated),
                 "claimed_count": len(claimed),
-                "note": "Share of tracked skills backed by quiz or DSA evidence.",
+                "note": "Share of tracked skills backed by quiz, interview, or DSA evidence.",
             },
             "interview_score": {
                 "score": interview_avg,
@@ -95,6 +117,10 @@ def compute_unified_analytics(
                 "info_events": info_flags,
                 "note": "Observable browser/camera/audio events for human review (not a cheating verdict).",
             },
+        },
+        "trends": {
+            "interview_trend": interview_trend,
+            "coding_trend": coding_trend,
         },
         "learning_summary": {
             "completed_items": completed_learning,

@@ -15,10 +15,12 @@ import {
   XCircle,
 } from 'lucide-react';
 import { api } from '../api';
+import { useTheme } from '../context/ThemeContext';
 
 const EXAM_SECONDS = 20 * 60;
 
 export default function LiveExamShell({ config, onExitExam, onRefresh }) {
+  const { isDark } = useTheme();
   const { roleId, roleTitle, interviewType, includeDsa, preflightStream } = config;
   const sessionKeyRef = useRef(`exam_${Date.now()}`);
 
@@ -47,12 +49,14 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
   const [cameraOk, setCameraOk] = useState(false);
   const [faceStatus, setFaceStatus] = useState('Checking camera...');
   const [liveWarning, setLiveWarning] = useState('');
+  const [terminationReason, setTerminationReason] = useState('');
   const [events, setEvents] = useState([]);
   const [reviewCount, setReviewCount] = useState(0);
 
   const videoRef = useRef(null);
   const streamRef = useRef(preflightStream || null);
   const armedRef = useRef(false);
+  const wasFullscreenRef = useRef(Boolean(document.fullscreenElement));
   const finishedRef = useRef(false);
   const lastAlertTimeRef = useRef({});
 
@@ -89,20 +93,25 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
 
     async function bootExam() {
       try {
-        // 1. Start fresh Assessment interview + load DSA problems in parallel
-        const [intRes, dsaRes] = await Promise.all([
+        // 1. Start fresh Adaptive Assessment interview + fetch unique Exam DSA challenge in parallel
+        const [intRes, examDsaRes, dsaListRes] = await Promise.all([
           api.startInterview(roleId, interviewType || 'Technical', 'Assessment'),
+          includeDsa ? api.getExamDsaChallenge(roleId).catch(() => ({ problem: null })) : Promise.resolve({ problem: null }),
           includeDsa ? api.getDsaProblems() : Promise.resolve({ problems: [] }),
         ]);
         if (cancelled) return;
         setInterviewSession(intRes);
 
-        if (includeDsa && dsaRes.problems?.length) {
-          setProblems(dsaRes.problems);
-          const pick =
-            dsaRes.problems.find((p) => p.id === dsaRes.recommended_problem_id) || dsaRes.problems[0];
-          setProblemId(pick.id);
-          setCode(pick.starter_code.python || '');
+        if (includeDsa) {
+          const baseList = dsaListRes.problems || [];
+          const examProb = examDsaRes?.problem;
+          const merged = examProb && !baseList.some((p) => p.id === examProb.id) ? [examProb, ...baseList] : baseList;
+          setProblems(merged);
+          const pick = examProb || merged.find((p) => p.id === dsaListRes.recommended_problem_id) || merged[0];
+          if (pick) {
+            setProblemId(pick.id);
+            setCode(pick.starter_code.python || '');
+          }
         }
 
         // 2. Attach preflight camera stream or request once before arming blur checks
@@ -129,13 +138,21 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
         await logEvent('exam_started', 'info', `Proctored exam started for ${roleTitle}.`);
         setPhase('active');
 
-        // 3. Arm proctoring listeners AFTER fullscreen/camera prompt settle (1.8s grace window)
+        // 3. Arm proctoring listeners & lock Escape key if already in fullscreen
+        if (document.fullscreenElement) {
+          wasFullscreenRef.current = true;
+          navigator.keyboard?.lock?.(['Escape']).catch(() => {});
+        }
         setTimeout(() => {
           if (!cancelled) {
             armedRef.current = true;
-            setIsFullscreen(Boolean(document.fullscreenElement));
+            const fsNow = Boolean(document.fullscreenElement);
+            setIsFullscreen(fsNow);
+            if (fsNow) {
+              wasFullscreenRef.current = true;
+            }
           }
-        }, 1800);
+        }, 1200);
       } catch (err) {
         if (!cancelled) {
           setError(err.message || 'Failed to launch proctored exam.');
@@ -152,6 +169,7 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
         streamRef.current.getTracks().forEach((t) => t.stop());
         streamRef.current = null;
       }
+      navigator.keyboard?.unlock?.();
     };
   }, []);
 
@@ -192,8 +210,28 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
     const onFsChange = () => {
       const fs = Boolean(document.fullscreenElement);
       setIsFullscreen(fs);
-      if (armedRef.current && !fs) {
-        logEvent('fullscreen_exit', 'warning', 'Exited fullscreen mode during exam.');
+      if (fs) {
+        wasFullscreenRef.current = true;
+        navigator.keyboard?.lock?.(['Escape']).catch(() => {});
+        return;
+      }
+      if (wasFullscreenRef.current && !finishedRef.current) {
+        finishedRef.current = true;
+        armedRef.current = false;
+        logEvent(
+          'fullscreen_exit',
+          'high',
+          'Exited locked fullscreen (Esc or Exit Fullscreen) — proctored exam automatically terminated and submitted.'
+        );
+        handleFinishExam(
+          'Exam Terminated: You exited the locked fullscreen screen (Esc pressed). Your test has been automatically ended and submitted.'
+        );
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' || e.key === 'F11') {
+        e.preventDefault();
+        e.stopPropagation();
       }
     };
 
@@ -203,6 +241,7 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
     document.addEventListener('copy', onCopy);
     document.addEventListener('paste', onPaste);
     document.addEventListener('fullscreenchange', onFsChange);
+    window.addEventListener('keydown', onKeyDown, true);
 
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
@@ -211,6 +250,7 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
       document.removeEventListener('copy', onCopy);
       document.removeEventListener('paste', onPaste);
       document.removeEventListener('fullscreenchange', onFsChange);
+      window.removeEventListener('keydown', onKeyDown, true);
     };
   }, [phase, activeTab]);
 
@@ -340,6 +380,8 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
   const handleEnterFullscreen = async () => {
     try {
       await document.documentElement.requestFullscreen();
+      await navigator.keyboard?.lock?.(['Escape']).catch(() => {});
+      wasFullscreenRef.current = true;
       setIsFullscreen(true);
     } catch {
       // ignore if blocked
@@ -388,20 +430,29 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
     }
   };
 
-  const handleFinishExam = async () => {
+  const handleFinishExam = async (autoTerminateMsg = '') => {
+    const reason = typeof autoTerminateMsg === 'string' ? autoTerminateMsg : '';
     finishedRef.current = true;
     armedRef.current = false;
+    if (reason) {
+      setTerminationReason(reason);
+    }
     setSubmittingQa(true);
     try {
       if (interviewSession?.session_id) {
         const fin = await api.finishInterview(interviewSession.session_id);
         setInterviewSession((prev) => ({ ...prev, ...fin }));
       }
-      await logEvent('exam_submitted', 'info', 'Candidate submitted proctored exam.');
+      await logEvent(
+        reason ? 'exam_terminated' : 'exam_submitted',
+        reason ? 'high' : 'info',
+        reason || 'Candidate submitted proctored exam.'
+      );
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((t) => t.stop());
         streamRef.current = null;
       }
+      navigator.keyboard?.unlock?.();
       if (document.fullscreenElement) {
         await document.exitFullscreen().catch(() => {});
       }
@@ -422,21 +473,25 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
 
   if (phase === 'loading') {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center gap-3">
-        <ShieldCheck className="w-10 h-10 text-indigo-400 animate-pulse" />
-        <p className="text-sm font-semibold">Initializing Fullscreen Proctored Exam Environment...</p>
+      <div className="min-h-screen cv-mesh-bg cv-app-shell text-[var(--cv-ink)] flex flex-col items-center justify-center gap-3">
+        <ShieldCheck className="w-10 h-10 text-[#8B4F67] dark:text-[#D6BCCF]" />
+        <p className="text-sm font-semibold text-[var(--cv-muted)]">Initializing Fullscreen Proctored Exam Environment...</p>
       </div>
     );
   }
 
   if (phase === 'report') {
     return (
-      <div className="min-h-screen bg-slate-50 p-6 lg:p-10">
-        <div className="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 p-8 shadow-sm space-y-6">
+      <div className="min-h-screen cv-mesh-bg cv-app-shell p-6 lg:p-10">
+        <div className="max-w-4xl mx-auto cv-glass-card rounded-2xl p-8 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
             <div>
-              <span className="text-xs font-bold uppercase text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
-                Proctored Exam Complete
+              <span
+                className={`text-xs font-bold uppercase px-3 py-1 rounded-full ${
+                  terminationReason ? 'text-rose-700 bg-rose-50' : 'text-emerald-700 bg-emerald-50'
+                }`}
+              >
+                {terminationReason ? 'Exam Auto-Terminated (Fullscreen Exit)' : 'Proctored Exam Complete'}
               </span>
               <h2 className="text-2xl font-bold text-slate-900 mt-2">{roleTitle} — Official Exam Report</h2>
             </div>
@@ -455,6 +510,13 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
               </button>
             </div>
           </div>
+
+          {terminationReason && (
+            <div className="p-4 rounded-xl bg-rose-50 border border-rose-300 text-sm text-rose-800 font-semibold flex items-center gap-2.5">
+              <XCircle className="w-5 h-5 shrink-0 text-rose-600" />
+              <span>{terminationReason}</span>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="p-4 rounded-xl bg-indigo-50 border border-indigo-100">
@@ -505,7 +567,7 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
                 { label: 'No Face Detected', key: 'no_face_detected' },
                 { label: 'Camera Obstructed/Missing', keys: ['camera_obstructed', 'camera_missing'] },
                 { label: 'Tab Switch / Focus Loss', keys: ['tab_switch', 'window_blur'] },
-                { label: 'Fullscreen / Clipboard', keys: ['fullscreen_exit', 'copy_event', 'paste_event'] },
+                { label: 'Fullscreen / Clipboard', keys: ['fullscreen_exit', 'exam_terminated', 'copy_event', 'paste_event'] },
               ].map((cat) => {
                 const count = events.filter((e) =>
                   cat.key ? e.event_type === cat.key : cat.keys.includes(e.event_type)
@@ -543,25 +605,49 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      {/* Top Proctored Exam Bar (No Sidebar!) */}
-      <header className="px-5 py-3 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+    <div className="min-h-screen cv-mesh-bg cv-app-shell text-[var(--cv-ink)] flex flex-col relative">
+      {/* Hard Fullscreen Lock Gate */}
+      {!isFullscreen && (
+        <div className="fixed inset-0 z-50 bg-[var(--cv-bg)]/90 backdrop-blur-xl flex items-center justify-center p-6">
+          <div className="max-w-md w-full glass-card rounded-2xl p-7 text-center space-y-4">
+            <div className="mx-auto h-12 w-12 rounded-2xl bg-[var(--cv-soft)] border border-[var(--cv-border)] flex items-center justify-center text-[var(--cv-ink)]">
+              <Maximize2 className="w-6 h-6" />
+            </div>
+            <h3 className="text-lg font-bold text-[var(--cv-ink)]">Locked Fullscreen Mode Required</h3>
+            <p className="text-xs text-[var(--cv-muted)] leading-relaxed">
+              This proctored exam runs strictly in locked fullscreen. Once locked, pressing{' '}
+              <kbd className="px-1.5 py-0.5 rounded bg-[var(--cv-soft)] border border-[var(--cv-border)] text-[var(--cv-ink)]">Esc</kbd>{' '}
+              or leaving fullscreen will <strong className="text-[var(--cv-ink)]">immediately terminate and auto-submit</strong> your exam.
+            </p>
+            <button
+              type="button"
+              onClick={handleEnterFullscreen}
+              className="w-full py-3 rounded-xl bg-[#8B4F67] hover:bg-[#3A004D] dark:hover:bg-[#9E7398] text-[#F2EAEF] text-sm font-semibold transition"
+            >
+              Lock Screen &amp; Enter Fullscreen Exam
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Top Proctored Exam Bar */}
+      <header className="px-5 py-3 glass-navbar flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-blue-600 to-violet-600 flex items-center justify-center">
-            <ShieldCheck className="w-4 h-4 text-white" />
+          <div className="h-8 w-8 rounded-xl bg-[#8B4F67] flex items-center justify-center">
+            <ShieldCheck className="w-4 h-4 text-[#F2EAEF]" />
           </div>
           <div>
-            <div className="text-sm font-bold text-white">CareerVision Proctored Exam — {roleTitle}</div>
-            <div className="text-[11px] text-slate-400">Distraction-free Assessment Mode</div>
+            <div className="text-sm font-bold text-[var(--cv-ink)]">CareerVision Proctored Exam — {roleTitle}</div>
+            <div className="text-[11px] text-[var(--cv-muted)]">Distraction-free Assessment Mode</div>
           </div>
         </div>
 
         {/* Section Tabs */}
-        <div className="flex bg-slate-800 p-1 rounded-xl gap-1">
+        <div className="flex bg-[var(--cv-soft)] border border-[var(--cv-border)] p-1 rounded-xl gap-1">
           <button
             onClick={() => setActiveTab('qa')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 ${
-              activeTab === 'qa' ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:text-white'
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition ${
+              activeTab === 'qa' ? 'bg-[#8B4F67] text-[#F2EAEF]' : 'text-[var(--cv-muted)] hover:text-[var(--cv-ink)]'
             }`}
           >
             <Bot className="w-3.5 h-3.5" /> Part 1 · Technical Q&A
@@ -569,8 +655,8 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
           {includeDsa && (
             <button
               onClick={() => setActiveTab('dsa')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 ${
-                activeTab === 'dsa' ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:text-white'
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition ${
+                activeTab === 'dsa' ? 'bg-[#8B4F67] text-[#F2EAEF]' : 'text-[var(--cv-muted)] hover:text-[var(--cv-ink)]'
               }`}
             >
               <Code2 className="w-3.5 h-3.5" /> Part 2 · Live DSA Arena
@@ -583,49 +669,47 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
           {!isFullscreen && (
             <button
               onClick={handleEnterFullscreen}
-              className="px-2.5 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold inline-flex items-center gap-1"
+              className="px-2.5 py-1.5 rounded-lg bg-[var(--cv-soft)] text-[var(--cv-ink)] border border-[var(--cv-border)] font-semibold inline-flex items-center gap-1"
             >
               <Maximize2 className="w-3.5 h-3.5" /> Re-enter Fullscreen
             </button>
           )}
           <span
-            className={`px-2.5 py-1.5 rounded-lg font-bold inline-flex items-center gap-1.5 ${
-              remainingSec <= 120 ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 text-indigo-300'
+            className={`px-2.5 py-1.5 rounded-lg font-bold inline-flex items-center gap-1.5 border ${
+              remainingSec <= 120
+                ? 'bg-[#8B4F67] text-[#F2EAEF] border-[#8B4F67]'
+                : 'bg-[var(--cv-subtle)] text-[var(--cv-ink)] border-[var(--cv-border)]'
             }`}
           >
             <Clock className="w-3.5 h-3.5" /> {fmt(remainingSec)}
           </span>
-          <span
-            className={`px-2.5 py-1.5 rounded-lg font-semibold ${
-              reviewCount === 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'
-            }`}
-          >
+          <span className="px-2.5 py-1.5 rounded-lg font-semibold border bg-[var(--cv-subtle)] text-[var(--cv-ink)] border-[var(--cv-border)]">
             Flags: {reviewCount}
           </span>
           <button
-            onClick={handleFinishExam}
+            onClick={() => handleFinishExam('')}
             disabled={submittingQa}
-            className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold inline-flex items-center gap-1.5"
+            className="px-4 py-1.5 rounded-lg bg-[#8B4F67] hover:bg-[#3A004D] dark:hover:bg-[#9E7398] text-[#F2EAEF] font-semibold inline-flex items-center gap-1.5 transition"
           >
-            <Flag className="w-3.5 h-3.5" /> Submit & Exit Exam
+            <Flag className="w-3.5 h-3.5" /> Submit &amp; Exit Exam
           </button>
         </div>
       </header>
 
       {error && (
-        <div className="mx-5 mt-3 p-3 rounded-xl bg-rose-950 border border-rose-700 text-xs text-rose-200 flex items-center gap-2">
+        <div className="mx-5 mt-3 p-3 rounded-xl bg-[var(--cv-soft)] border border-[#8B4F67] text-xs text-[var(--cv-ink)] flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" /> {error}
         </div>
       )}
 
       {liveWarning && (
-        <div className="mx-5 mt-3 p-3 rounded-xl bg-amber-950/90 border border-amber-500 text-xs text-amber-200 flex items-center justify-between gap-3">
+        <div className="mx-5 mt-3 p-3 rounded-xl bg-[var(--cv-soft)] border border-[#8B4F67] text-xs text-[var(--cv-ink)] flex items-center justify-between gap-3">
           <span className="flex items-center gap-2 font-semibold">
-            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" /> {liveWarning}
+            <AlertTriangle className="w-4 h-4 shrink-0" /> {liveWarning}
           </span>
           <button
             onClick={() => setLiveWarning('')}
-            className="text-[11px] underline text-amber-300 hover:text-white shrink-0"
+            className="text-[11px] underline text-[var(--cv-muted)] hover:text-[var(--cv-ink)] shrink-0"
           >
             Dismiss
           </button>
@@ -635,7 +719,7 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
       {/* Main Workspace + Right Proctoring Rail */}
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-5 min-h-0">
         {/* Main Exam Content */}
-        <div className="lg:col-span-9 bg-white text-slate-900 rounded-2xl p-6 flex flex-col min-h-[540px]">
+        <div className="lg:col-span-9 glass-card rounded-2xl p-6 flex flex-col min-h-[540px]">
           {activeTab === 'qa' && interviewSession && (
             <>
               <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
@@ -737,7 +821,20 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
                   </select>
                 </div>
 
-                <h3 className="text-base font-bold text-slate-900">{currentProblem.title}</h3>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-base font-bold text-slate-900">{currentProblem.title}</h3>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                      currentProblem.difficulty === 'Easy'
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : currentProblem.difficulty === 'Hard'
+                        ? 'bg-rose-50 text-rose-700'
+                        : 'bg-amber-50 text-amber-700'
+                    }`}
+                  >
+                    {currentProblem.difficulty}
+                  </span>
+                </div>
                 <p className="text-xs text-slate-700 leading-relaxed">{currentProblem.description}</p>
                 <div className="space-y-2">
                   {currentProblem.examples.map((ex, i) => (
@@ -750,21 +847,21 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
               </div>
 
               <div className="xl:col-span-7 flex flex-col gap-3">
-                <div className="rounded-xl overflow-hidden border border-slate-200">
-                  <div className="px-3 py-2 bg-slate-900 text-white flex items-center justify-between text-xs">
+                <div className="rounded-xl overflow-hidden border border-[var(--cv-border)]">
+                  <div className="px-3 py-2 bg-[var(--cv-soft)] text-[var(--cv-ink)] flex items-center justify-between text-xs border-b border-[var(--cv-border)]">
                     <span className="font-semibold">Monaco Code Editor ({language})</span>
                     <div className="flex gap-2">
                       <button
                         onClick={() => handleRunOrSubmitDsa('run')}
                         disabled={runningCode}
-                        className="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 inline-flex items-center gap-1"
+                        className="px-2.5 py-1 rounded bg-[var(--cv-subtle)] hover:bg-[var(--cv-soft)] text-[var(--cv-ink)] border border-[var(--cv-border)] inline-flex items-center gap-1"
                       >
                         <Play className="w-3 h-3" /> Run
                       </button>
                       <button
                         onClick={() => handleRunOrSubmitDsa('submit')}
                         disabled={runningCode}
-                        className="px-3 py-1 rounded bg-indigo-600 hover:bg-indigo-500 font-semibold"
+                        className="px-3 py-1 rounded bg-[#8B4F67] hover:bg-[#3A004D] dark:hover:bg-[#9E7398] text-[#F2EAEF] font-semibold"
                       >
                         {runningCode ? 'Testing...' : 'Submit DSA'}
                       </button>
@@ -773,7 +870,7 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
                   <Editor
                     height="330px"
                     language={language}
-                    theme="vs-dark"
+                    theme={isDark ? 'vs-dark' : 'light'}
                     value={code}
                     onChange={(v) => setCode(v || '')}
                     options={{ minimap: { enabled: false }, fontSize: 13, automaticLayout: true }}
@@ -781,19 +878,19 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
                 </div>
 
                 {codeResult && (
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
-                    <div className="font-bold flex items-center gap-1.5">
+                  <div className="p-3 rounded-xl bg-[var(--cv-subtle)] border border-[var(--cv-border)] text-xs space-y-1.5">
+                    <div className="font-bold flex items-center gap-1.5 text-[var(--cv-ink)]">
                       {codeResult.status === 'Accepted' ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                        <CheckCircle2 className="w-4 h-4 text-[#8B4F67] dark:text-[#D6BCCF]" />
                       ) : (
-                        <XCircle className="w-4 h-4 text-rose-600" />
+                        <XCircle className="w-4 h-4 text-[#8B4F67] dark:text-[#D6BCCF]" />
                       )}
                       <span>
                         {codeResult.status} ({codeResult.passed_count}/{codeResult.total_count} passed • {codeResult.runtime_ms} ms)
                       </span>
                     </div>
                     {codeResult.compile_error && (
-                      <pre className="p-2 rounded bg-rose-50 text-rose-800 overflow-x-auto">{codeResult.compile_error}</pre>
+                      <pre className="p-2 rounded bg-[var(--cv-soft)] text-[var(--cv-ink)] overflow-x-auto">{codeResult.compile_error}</pre>
                     )}
                   </div>
                 )}
@@ -802,55 +899,55 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
           )}
         </div>
 
-        {/* Right Proctoring Telemetry Rail */}
-        <aside className="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-4">
-          <div className="rounded-xl overflow-hidden bg-slate-950 aspect-video relative border border-slate-800 flex items-center justify-center">
+        {/* Right Proctoring Telemetry Rail (Matte Plum Glass) */}
+        <aside className="lg:col-span-3 glass-card rounded-2xl p-4 flex flex-col gap-4">
+          <div className="rounded-xl overflow-hidden bg-[var(--cv-soft)] aspect-video relative border border-[var(--cv-border)] flex items-center justify-center">
             <video ref={videoRef} autoPlay muted playsInline className={`w-full h-full object-cover ${cameraOk ? 'block' : 'hidden'}`} />
             {!cameraOk && (
-              <div className="text-slate-500 text-xs flex flex-col items-center gap-1">
+              <div className="text-[var(--cv-muted)] text-xs flex flex-col items-center gap-1">
                 <Camera className="w-5 h-5" />
                 <span>Camera Unavailable</span>
               </div>
             )}
-            <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/70 text-[10px] font-semibold text-white">
+            <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-[var(--cv-dropdown-bg)] text-[10px] font-semibold text-[var(--cv-ink)]">
               {faceStatus}
             </span>
           </div>
 
           <div className="space-y-2 text-xs">
-            <div className="font-bold text-slate-300 uppercase text-[10px] tracking-wider">Live Proctoring Status</div>
-            <div className="flex justify-between p-2.5 rounded-lg bg-slate-800/70">
-              <span className="text-slate-400">Fullscreen</span>
-              <span className={isFullscreen ? 'text-emerald-400 font-semibold' : 'text-amber-400 font-semibold'}>
+            <div className="font-bold text-[var(--cv-muted)] uppercase text-[10px] tracking-wider">Live Proctoring Status</div>
+            <div className="flex justify-between p-2.5 rounded-lg bg-[var(--cv-subtle)] border border-[var(--cv-border)]">
+              <span className="text-[var(--cv-muted)]">Fullscreen</span>
+              <span className="text-[var(--cv-ink)] font-semibold">
                 {isFullscreen ? 'Locked' : 'Windowed'}
               </span>
             </div>
-            <div className="flex justify-between p-2.5 rounded-lg bg-slate-800/70">
-              <span className="text-slate-400">Browser Focus</span>
-              <span className={focusOk ? 'text-emerald-400 font-semibold' : 'text-rose-400 font-semibold'}>
+            <div className="flex justify-between p-2.5 rounded-lg bg-[var(--cv-subtle)] border border-[var(--cv-border)]">
+              <span className="text-[var(--cv-muted)]">Browser Focus</span>
+              <span className="text-[var(--cv-ink)] font-semibold">
                 {focusOk ? 'Focused' : 'Focus Lost'}
               </span>
             </div>
-            <div className="flex justify-between p-2.5 rounded-lg bg-slate-800/70">
-              <span className="text-slate-400">Review Flags</span>
-              <span className={reviewCount === 0 ? 'text-emerald-400 font-semibold' : 'text-amber-400 font-semibold'}>
+            <div className="flex justify-between p-2.5 rounded-lg bg-[var(--cv-subtle)] border border-[var(--cv-border)]">
+              <span className="text-[var(--cv-muted)]">Review Flags</span>
+              <span className="text-[var(--cv-ink)] font-semibold">
                 {reviewCount}
               </span>
             </div>
           </div>
 
           <div className="flex-1 flex flex-col min-h-0">
-            <div className="font-bold text-slate-300 uppercase text-[10px] tracking-wider mb-2">
+            <div className="font-bold text-[var(--cv-muted)] uppercase text-[10px] tracking-wider mb-2">
               This Exam&apos;s Event Log
             </div>
             <div className="flex-1 overflow-y-auto space-y-1.5 text-[11px] max-h-52">
               {events.map((ev) => (
-                <div key={ev.id} className="p-2 rounded-lg bg-slate-800/60 border border-slate-800">
+                <div key={ev.id} className="p-2 rounded-lg bg-[var(--cv-subtle)] border border-[var(--cv-border)]">
                   <div className="flex justify-between font-semibold">
-                    <span className={ev.severity === 'warning' ? 'text-amber-400' : 'text-sky-400'}>{ev.event_type}</span>
-                    <span className="text-slate-500">{ev.created_at?.slice(11, 19)}</span>
+                    <span className="text-[var(--cv-ink)]">{ev.event_type}</span>
+                    <span className="text-[var(--cv-muted)]">{ev.created_at?.slice(11, 19)}</span>
                   </div>
-                  <div className="text-slate-400 mt-0.5">{ev.details}</div>
+                  <div className="text-[var(--cv-muted)] mt-0.5">{ev.details}</div>
                 </div>
               ))}
             </div>

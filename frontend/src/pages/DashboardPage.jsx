@@ -1,282 +1,343 @@
-import { useState } from 'react';
-import { ArrowRight, CheckCircle2, FileText, Sparkles, Target, UserCheck } from 'lucide-react';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { useEffect, useState } from 'react';
+import {
+  ArrowRight,
+  BookOpen,
+  Bot,
+  Briefcase,
+  CheckCircle2,
+  FileText,
+  Target,
+  TrendingUp,
+} from 'lucide-react';
+import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../api';
+import { useTheme } from '../context/ThemeContext';
+import {
+  EmptyState,
+  GlassCard,
+  GlassPanel,
+  PrimaryButton,
+  ProgressCard,
+  RecommendationCard,
+  SecondaryButton,
+  StatCard,
+} from '../components/ui/GlassUI';
 
-const INTEREST_OPTIONS = [
-  'Machine Learning',
-  'Artificial Intelligence',
-  'Data Science',
-  'Data Analytics',
-  'Data Engineering',
-  'Backend Engineering',
-  'Web Development',
-  'Full Stack',
-  'Frontend',
-  'Cloud Computing',
-  'DevOps',
-  'Cybersecurity',
-  'NLP',
-];
+function computeResumeScore(latestResume, targetGap) {
+  if (!latestResume) return null;
+  const ex = latestResume.extracted || {};
+  const sections = [
+    (ex.skills || []).length >= 3 ? 25 : (ex.skills || []).length * 6,
+    (ex.education || []).length > 0 ? 15 : 0,
+    (ex.projects || []).length > 0 ? 15 : 0,
+    (ex.experience || []).length > 0 ? 15 : 0,
+    (ex.certifications || []).length > 0 ? 10 : 0,
+  ];
+  const structurePts = sections.reduce((a, b) => a + b, 0);
+  const roleFitPts = targetGap?.match_percentage ? Math.round((targetGap.match_percentage / 100) * 20) : 0;
+  return Math.min(100, structurePts + roleFitPts);
+}
 
-export default function DashboardPage({ data, onRefresh, onNavigate }) {
-  const { profile, latest_resume, skill_ledger, recommendations, target_gap, recent_activity, roles } = data;
+export default function DashboardPage({ data, onNavigate }) {
+  const { isDark } = useTheme();
+  const { profile, latest_resume, skill_ledger, recommendations, target_gap, recent_activity } = data;
+  const [analytics, setAnalytics] = useState(null);
 
-  const [form, setForm] = useState({
-    full_name: profile?.full_name || '',
-    degree: profile?.degree || '',
-    graduation_year: profile?.graduation_year || '',
-    interests: profile?.interests || [],
-    target_role: profile?.target_role || roles?.[0]?.title || '',
-  });
-  const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState('');
+  useEffect(() => {
+    api
+      .getAnalytics()
+      .then(setAnalytics)
+      .catch(() => {});
+  }, []);
 
   const topRec = recommendations?.[0];
+  const totalSkills = skill_ledger?.length || 0;
   const demonstratedCount = skill_ledger?.filter((s) => s.status === 'Demonstrated').length || 0;
   const claimedCount = skill_ledger?.filter((s) => s.status === 'Claimed').length || 0;
+  const skillProgressPct = totalSkills > 0 ? Math.round((demonstratedCount / totalSkills) * 100) : 0;
 
-  const toggleInterest = (tag) => {
-    setForm((prev) => ({
-      ...prev,
-      interests: prev.interests.includes(tag)
-        ? prev.interests.filter((t) => t !== tag)
-        : [...prev.interests, tag],
-    }));
-  };
+  const readinessScore = target_gap?.match_percentage ?? (topRec?.match_score || 0);
+  const resumeScore = computeResumeScore(latest_resume, target_gap);
+  const interviewCard = analytics?.scorecards?.interview_score;
+  const interviewTrend = analytics?.trends?.interview_trend || [];
+  const upcomingGoals = (target_gap?.prioritized_gaps || []).slice(0, 4);
 
-  const handleSave = async (e) => {
-    e.preventDefault();
-    setSaving(true);
-    setMsg('');
-    try {
-      await api.updateProfile(form);
-      setMsg('Profile updated successfully.');
-      await onRefresh();
-    } catch (err) {
-      setMsg(err.message);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const chartData = (recommendations || []).map((r) => ({
+  const careerChartData = (recommendations || []).map((r) => ({
     name: r.title.replace(' Engineer', '').replace(' Developer', ''),
     score: r.match_score,
   }));
 
+  const gridStroke = isDark ? 'rgba(214, 188, 207, 0.16)' : 'rgba(139, 79, 103, 0.16)';
+  const tickFill = isDark ? '#D6BCCF' : '#6E526B';
+  const yAxisFill = isDark ? '#F2EAEF' : '#3A004D';
+  const barFill = isDark ? '#D6BCCF' : '#8B4F67';
+  const tooltipStyle = {
+    backgroundColor: isDark ? '#270733' : '#FAF5F8',
+    borderColor: isDark ? 'rgba(214, 188, 207, 0.25)' : 'rgba(139, 79, 103, 0.25)',
+    borderRadius: '12px',
+    color: isDark ? '#F2EAEF' : '#3A004D',
+  };
+
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl bg-gradient-to-r from-blue-900 via-indigo-700 to-violet-700 p-7 text-white shadow-lg">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full mb-3">
-              <Sparkles className="w-3.5 h-3.5" /> Unified CareerVision Platform
-            </div>
-            <h2 className="text-2xl font-bold tracking-tight">Welcome back, {profile?.full_name || 'Student'}</h2>
-            <p className="text-indigo-100 text-sm mt-1 max-w-2xl">
-              Track resume evidence, verify technical skills, practice adaptive AI interviews, and solve DSA challenges in one integrated workspace.
+      {/* Matte Plum Welcome Banner */}
+      <GlassCard className="p-6 sm:p-7">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div className="space-y-2 max-w-2xl">
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-[var(--cv-soft)] border border-[var(--cv-border)] text-[var(--cv-ink)] text-xs font-semibold">
+              Student Career Development
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--cv-ink)]">
+              Welcome back, {profile?.full_name || 'Student'}
+            </h1>
+            <p className="text-sm text-[var(--cv-muted)] leading-relaxed">
+              Steady, evidence-based preparation builds lasting career readiness. Review your alignment for{' '}
+              <span className="font-semibold text-[var(--cv-ink)]">{profile?.target_role || 'your CS career path'}</span>, verify
+              skills, and practice adaptive interviews.
             </p>
+            <div className="flex flex-wrap gap-2.5 pt-2">
+              <PrimaryButton onClick={() => onNavigate('resume')}>
+                <FileText className="w-4 h-4" /> Analyze Resume
+              </PrimaryButton>
+              <SecondaryButton onClick={() => onNavigate('interview')}>
+                <Bot className="w-4 h-4" /> Start AI Interview
+              </SecondaryButton>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => onNavigate('career')}
-              className="px-4 py-2 rounded-xl bg-white text-indigo-700 text-sm font-semibold hover:bg-indigo-50 transition"
-            >
-              Upload Resume
-            </button>
-            <button
-              onClick={() => onNavigate('combined')}
-              className="px-4 py-2 rounded-xl bg-indigo-500/40 border border-white/25 text-white text-sm font-semibold hover:bg-indigo-500/60 transition"
-            >
-              Start Combined Interview
-            </button>
-          </div>
-        </div>
-      </div>
 
-      {/* KPI Row */}
+          <GlassPanel className="p-5 min-w-[240px] space-y-2.5">
+            <div className="flex items-center justify-between text-xs font-semibold text-[var(--cv-ink)]">
+              <span>Career Development Progress</span>
+              <span className="text-[var(--cv-accent)] dark:text-[#D6BCCF]">{readinessScore}%</span>
+            </div>
+            <div className="h-2.5 w-full rounded-full bg-[var(--cv-subtle)] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#8B4F67] to-[#9E7398] transition-all duration-500"
+                style={{ width: `${Math.min(100, readinessScore)}%` }}
+              />
+            </div>
+            <div className="text-xs text-[var(--cv-muted)]">
+              {target_gap
+                ? `${target_gap.core_match_count} of ${target_gap.core_total_count} core skills matched`
+                : 'Select a target role in My Profile'}
+            </div>
+          </GlassPanel>
+        </div>
+      </GlassCard>
+
+      {/* 4 Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
-            <span>Tracked Skills</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-          </div>
-          <div className="text-3xl font-bold text-slate-900 mt-2">{skill_ledger?.length || 0}</div>
-          <div className="text-xs text-slate-500 mt-1">
-            {demonstratedCount} demonstrated • {claimedCount} claimed
-          </div>
-        </div>
+        <ProgressCard
+          label="Career Readiness Score"
+          value={totalSkills ? `${readinessScore}%` : '—'}
+          percentage={readinessScore}
+          icon={Target}
+          description={target_gap?.role_title || topRec?.title || 'Upload resume to score'}
+        />
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
-            <span>Top Career Match</span>
-            <Target className="w-4 h-4 text-indigo-600" />
-          </div>
-          <div className="text-3xl font-bold text-slate-900 mt-2">
-            {skill_ledger?.length ? `${topRec?.match_score || 0}%` : '—'}
-          </div>
-          <div className="text-xs text-indigo-600 font-medium mt-1 truncate">
-            {skill_ledger?.length ? topRec?.title : 'Upload resume to score'}
-          </div>
-        </div>
+        <ProgressCard
+          label="Resume Score"
+          value={resumeScore !== null ? `${resumeScore}/100` : 'Not Uploaded'}
+          percentage={resumeScore || 0}
+          icon={FileText}
+          description={
+            latest_resume ? `${latest_resume.filename} (${latest_resume.word_count} words)` : 'PDF or DOCX supported'
+          }
+        />
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
-            <span>Target Readiness</span>
-            <UserCheck className="w-4 h-4 text-violet-600" />
-          </div>
-          <div className="text-3xl font-bold text-slate-900 mt-2">{target_gap?.match_percentage || 0}%</div>
-          <div className="text-xs text-slate-500 mt-1 truncate">{target_gap?.role_title}</div>
-        </div>
+        <StatCard
+          label="Interview Performance"
+          value={interviewCard && interviewCard.score !== null ? `${interviewCard.score}/100` : 'No Sessions'}
+          icon={Bot}
+          description={
+            interviewCard ? `${interviewCard.sessions_count} evaluated session(s)` : 'Complete a practice interview'
+          }
+          actionLabel="Practice Interview"
+          onAction={() => onNavigate('interview')}
+        />
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
-            <span>Resume Status</span>
-            <FileText className="w-4 h-4 text-blue-600" />
-          </div>
-          <div className="text-lg font-bold text-slate-900 mt-2 truncate">
-            {latest_resume ? latest_resume.filename : 'Not Uploaded'}
-          </div>
-          <div className="text-xs text-slate-500 mt-1">
-            {latest_resume ? `${latest_resume.word_count} words parsed` : 'PDF or DOCX supported'}
-          </div>
-        </div>
+        <ProgressCard
+          label="Skills Progress"
+          value={`${demonstratedCount} / ${totalSkills}`}
+          percentage={skillProgressPct}
+          icon={CheckCircle2}
+          description={`${demonstratedCount} verified • ${claimedCount} claimed`}
+        />
       </div>
 
+      {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Profile Form */}
-        <form onSubmit={handleSave} className="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+        <GlassCard className="lg:col-span-7 p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold text-slate-900">Student Profile & Target Role</h3>
-            {msg && <span className="text-xs font-medium text-emerald-600">{msg}</span>}
+            <div>
+              <h3 className="text-base font-bold text-[var(--cv-ink)] flex items-center gap-2">
+                <Briefcase className="w-4 h-4 text-[#8B4F67] dark:text-[#D6BCCF]" /> Career Progress Overview
+              </h3>
+              <p className="text-xs text-[var(--cv-muted)] mt-0.5">Role compatibility across your top CS matches</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('career')}
+              className="text-xs font-semibold text-[var(--cv-accent)] dark:text-[#D6BCCF] hover:text-[var(--cv-ink)] inline-flex items-center gap-1"
+            >
+              Details <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
-              <input
-                value={form.full_name}
-                onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
+          {totalSkills > 0 ? (
+            <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={careerChartData} layout="vertical" margin={{ left: 10, right: 20 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                  <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11, fill: tickFill }} />
+                  <YAxis dataKey="name" type="category" width={125} tick={{ fontSize: 11, fill: yAxisFill }} />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Bar dataKey="score" fill={barFill} radius={[0, 6, 6, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
+          ) : (
+            <EmptyState
+              icon={Briefcase}
+              title="No career scores yet"
+              description="Upload your resume or take a skill quiz to generate personalized career recommendations."
+              action={<SecondaryButton onClick={() => onNavigate('resume')}>Upload Resume</SecondaryButton>}
+            />
+          )}
+        </GlassCard>
+
+        <GlassCard className="lg:col-span-5 p-6 space-y-4">
+          <div className="flex items-center justify-between">
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Graduation Year</label>
-              <input
-                value={form.graduation_year}
-                onChange={(e) => setForm({ ...form, graduation_year: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
+              <h3 className="text-base font-bold text-[var(--cv-ink)] flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-[#8B4F67] dark:text-[#D6BCCF]" /> Interview Performance
+              </h3>
+              <p className="text-xs text-[var(--cv-muted)] mt-0.5">Score progression across sessions</p>
             </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('analytics')}
+              className="text-xs font-semibold text-[var(--cv-accent)] dark:text-[#D6BCCF] hover:text-[var(--cv-ink)] inline-flex items-center gap-1"
+            >
+              Analytics <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Degree / Program</label>
-              <input
-                value={form.degree}
-                onChange={(e) => setForm({ ...form, degree: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
+          {interviewTrend.length > 0 ? (
+            <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={interviewTrend}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                  <XAxis dataKey="attempt" tick={{ fontSize: 11, fill: tickFill }} />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: tickFill }} />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Line type="monotone" dataKey="score" name="Score" stroke={barFill} strokeWidth={2.5} dot={{ fill: barFill }} />
+                </LineChart>
+              </ResponsiveContainer>
             </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Target Career Role</label>
-              <select
-                value={form.target_role}
-                onChange={(e) => setForm({ ...form, target_role: e.target.value })}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              >
-                {(roles || []).map((r) => (
-                  <option key={r.id} value={r.title}>
-                    {r.title}
-                  </option>
-                ))}
-              </select>
-            </div>
+          ) : (
+            <EmptyState
+              icon={Bot}
+              title="No evaluated interviews yet"
+              description="Complete an AI Interview session to track your technical and communication score trend."
+              action={<SecondaryButton onClick={() => onNavigate('interview')}>Start Session</SecondaryButton>}
+            />
+          )}
+        </GlassCard>
+      </div>
+
+      {/* Bottom Grid: Recommendations, Learning Goals & Recent Activities */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-base font-bold text-[var(--cv-ink)]">Recommended Career Roles</h3>
+            <button
+              type="button"
+              onClick={() => onNavigate('career')}
+              className="text-xs font-semibold text-[var(--cv-accent)] dark:text-[#D6BCCF] hover:text-[var(--cv-ink)]"
+            >
+              View All Roles →
+            </button>
           </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-2">Career Interests</label>
-            <div className="flex flex-wrap gap-1.5">
-              {INTEREST_OPTIONS.map((tag) => {
-                const selected = form.interests.includes(tag);
-                return (
-                  <button
-                    type="button"
-                    key={tag}
-                    onClick={() => toggleInterest(tag)}
-                    className={`px-2.5 py-1 rounded-full text-xs font-medium border transition ${
-                      selected
-                        ? 'bg-indigo-600 text-white border-indigo-600'
-                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                    }`}
-                  >
-                    {tag}
-                  </button>
-                );
-              })}
+          {totalSkills > 0 && recommendations?.length ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {recommendations.slice(0, 4).map((rec, idx) => (
+                <RecommendationCard
+                  key={rec.id}
+                  role={rec}
+                  index={idx}
+                  onSelect={() => onNavigate('career')}
+                />
+              ))}
             </div>
-          </div>
+          ) : (
+            <EmptyState
+              icon={Target}
+              title="Career roles awaiting skills"
+              description="Add skills via Resume Analysis or Learning & Skills to see ranked role recommendations."
+            />
+          )}
+        </div>
 
-          <button
-            type="submit"
-            disabled={saving}
-            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold hover:opacity-95 transition disabled:opacity-60"
-          >
-            {saving ? 'Saving...' : 'Save Student Profile'}
-          </button>
-        </form>
-
-        {/* Chart + Recent Activity */}
         <div className="lg:col-span-6 space-y-6">
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-base font-bold text-slate-900">Top Career Compatibility</h3>
+          <GlassCard className="p-6 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-[var(--cv-ink)] flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-[#8B4F67] dark:text-[#D6BCCF]" /> Upcoming Learning Goals
+              </h3>
               <button
-                onClick={() => onNavigate('career')}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                type="button"
+                onClick={() => onNavigate('skills')}
+                className="text-xs font-semibold text-[var(--cv-accent)] dark:text-[#D6BCCF] hover:text-[var(--cv-ink)]"
               >
-                Explore Explainability <ArrowRight className="w-3.5 h-3.5" />
+                Learning &amp; Skills →
               </button>
             </div>
-            {skill_ledger?.length ? (
-              <div className="h-52">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData} layout="vertical" margin={{ left: 10, right: 20 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11 }} />
-                    <YAxis dataKey="name" type="category" width={120} tick={{ fontSize: 11 }} />
-                    <Tooltip />
-                    <Bar dataKey="score" fill="#4f46e5" radius={[0, 6, 6, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+            {upcomingGoals.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {upcomingGoals.map((g) => (
+                  <div
+                    key={g.skill}
+                    className="p-3 rounded-xl bg-[var(--cv-subtle)] border border-[var(--cv-border)] flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-[var(--cv-ink)] truncate">{g.skill}</div>
+                      <div className="text-[11px] text-[var(--cv-muted)] truncate">{g.category}</div>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full bg-[var(--cv-soft)] text-[var(--cv-ink)] border border-[var(--cv-border)] text-[10px] font-semibold shrink-0">
+                      {g.priority}
+                    </span>
+                  </div>
+                ))}
               </div>
             ) : (
-              <div className="py-10 text-center text-sm text-slate-500">
-                Upload a resume or complete a skill quiz to generate career compatibility scores.
-              </div>
+              <p className="text-xs text-[var(--cv-muted)]">
+                Core requirements for your target role are satisfied. Explore advanced roadmap projects in Learning &amp; Skills.
+              </p>
             )}
-          </div>
+          </GlassCard>
 
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
-            <h3 className="text-base font-bold text-slate-900 mb-3">Recent Platform Activity</h3>
+          <GlassCard className="p-6 space-y-3">
+            <h3 className="text-base font-bold text-[var(--cv-ink)]">Recent Activities</h3>
             <div className="space-y-2.5 max-h-48 overflow-y-auto pr-1">
               {(recent_activity || []).length ? (
                 recent_activity.map((act, idx) => (
-                  <div key={idx} className="flex items-start justify-between gap-3 text-xs border-b border-slate-100 pb-2 last:border-0">
+                  <div
+                    key={idx}
+                    className="flex items-start justify-between gap-3 text-xs border-b border-[var(--cv-border)] pb-2 last:border-0"
+                  >
                     <div>
-                      <span className="font-semibold text-slate-800">{act.action}</span>
-                      <span className="text-slate-500"> — {act.details}</span>
+                      <span className="font-semibold text-[var(--cv-ink)]">{act.action}</span>
+                      <span className="text-[var(--cv-muted)]"> — {act.details}</span>
                     </div>
-                    <span className="text-slate-400 shrink-0">{act.created_at?.slice(11, 19)}</span>
+                    <span className="text-[#9E7398] shrink-0 font-medium">{act.created_at?.slice(11, 19)}</span>
                   </div>
                 ))
               ) : (
-                <p className="text-xs text-slate-500">No activity recorded yet.</p>
+                <p className="text-xs text-[var(--cv-muted)]">No recent activity recorded yet.</p>
               )}
             </div>
-          </div>
+          </GlassCard>
         </div>
       </div>
     </div>

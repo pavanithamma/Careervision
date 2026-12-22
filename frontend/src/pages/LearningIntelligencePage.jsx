@@ -127,6 +127,18 @@ export default function LearningIntelligencePage({ data, onNavigate }) {
                       </span>
                     ))}
                   </div>
+                  {item.prerequisites?.length > 0 && (
+                    <div className="text-[11px] text-slate-500 mt-1.5">
+                      Prerequisites:{' '}
+                      {item.prerequisites.map((pr, idx) => (
+                        <span key={pr.skill} className={pr.met ? 'text-emerald-700 font-medium' : 'text-amber-700 font-medium'}>
+                          {pr.skill}
+                          {pr.met ? ' ✓' : ' (learn first)'}
+                          {idx < item.prerequisites.length - 1 ? ', ' : ''}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             ))}

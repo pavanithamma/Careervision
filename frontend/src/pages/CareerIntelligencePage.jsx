@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Compass, FileUp, GitCompare, Lightbulb, Sparkles } from 'lucide-react';
 import {
   PolarAngleAxis,
@@ -10,13 +10,20 @@ import {
   Tooltip,
 } from 'recharts';
 import { api } from '../api';
+import { useTheme } from '../context/ThemeContext';
 
-export default function CareerIntelligencePage({ data, onRefresh }) {
-  const { latest_resume, recommendations, roles, riasec_questions, profile } = data;
-  const [tab, setTab] = useState('resume');
+export default function CareerIntelligencePage({ data, onRefresh, initialTab = 'resume' }) {
+  const { isDark } = useTheme();
+  const { latest_resume, recommendations, roles, riasec_questions, profile, target_gap } = data;
+  const [tab, setTab] = useState(initialTab);
   const [uploading, setUploading] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [uploadSuccess, setUploadSuccess] = useState('');
+
+  useEffect(() => {
+    setTab(initialTab);
+  }, [initialTab]);
 
   // RIASEC state
   const [riasecAnswers, setRiasecAnswers] = useState(() => {
@@ -34,8 +41,7 @@ export default function CareerIntelligencePage({ data, onRefresh }) {
   const [counterfactual, setCounterfactual] = useState(null);
   const [cfRoleId, setCfRoleId] = useState(recommendations?.[0]?.id || roles?.[0]?.id || 'ml_engineer');
 
-  const handleFileUpload = async (e) => {
-    const file = e.target.files?.[0];
+  const processResumeFile = async (file) => {
     if (!file) return;
     setUploading(true);
     setUploadError('');
@@ -50,6 +56,41 @@ export default function CareerIntelligencePage({ data, onRefresh }) {
       setUploading(false);
     }
   };
+
+  const handleFileUpload = async (e) => {
+    const file = e.target.files?.[0];
+    await processResumeFile(file);
+  };
+
+  const handleDrop = async (e) => {
+    e.preventDefault();
+    setDragActive(false);
+    const file = e.dataTransfer?.files?.[0];
+    await processResumeFile(file);
+  };
+
+  const resumeEx = latest_resume?.extracted || {};
+  const resumeScore = latest_resume
+    ? Math.min(
+        100,
+        ((resumeEx.skills || []).length >= 3 ? 25 : (resumeEx.skills || []).length * 6) +
+          ((resumeEx.education || []).length > 0 ? 15 : 0) +
+          ((resumeEx.projects || []).length > 0 ? 15 : 0) +
+          ((resumeEx.experience || []).length > 0 ? 15 : 0) +
+          ((resumeEx.certifications || []).length > 0 ? 10 : 0) +
+          (target_gap?.match_percentage ? Math.round((target_gap.match_percentage / 100) * 20) : 0)
+      )
+    : 0;
+  const resumeSuggestions = latest_resume
+    ? [
+        ...(target_gap?.missing_core?.length
+          ? [`Add or verify priority core skills for ${target_gap.role_title}: ${target_gap.missing_core.slice(0, 4).join(', ')}.`]
+          : []),
+        ...(!(resumeEx.projects || []).length ? ['Include 2–3 quantified technical projects detailing architecture and measurable impact.'] : []),
+        ...(!(resumeEx.experience || []).length ? ['Add internships, open-source contributions, or academic lab experience if available.'] : []),
+        ...(!(resumeEx.certifications || []).length ? ['Highlight relevant technical certifications or completed specialization coursework.'] : []),
+      ]
+    : [];
 
   const handleRiasecSubmit = async (e) => {
     e.preventDefault();
@@ -106,68 +147,144 @@ export default function CareerIntelligencePage({ data, onRefresh }) {
 
       {tab === 'resume' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
-            <label className="flex flex-col items-center justify-center border-2 border-dashed border-indigo-200 rounded-2xl p-8 bg-indigo-50/30 hover:bg-indigo-50/60 cursor-pointer transition">
-              <FileUp className="w-8 h-8 text-indigo-600 mb-2" />
-              <span className="text-sm font-semibold text-slate-800">
-                {uploading ? 'Extracting text and analyzing skills...' : 'Click to upload PDF or DOCX resume'}
+          <div className="glass-card p-6">
+            <label
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragActive(true);
+              }}
+              onDragLeave={() => setDragActive(false)}
+              onDrop={handleDrop}
+              className={`flex flex-col items-center justify-center border-2 border-dashed rounded-2xl p-9 cursor-pointer transition ${
+                dragActive
+                  ? 'border-[#8B4F67] bg-[var(--cv-soft)]'
+                  : 'border-[var(--cv-border)] bg-[var(--cv-subtle)] hover:bg-[var(--cv-soft)]'
+              }`}
+            >
+              <div className="h-12 w-12 rounded-2xl bg-[var(--cv-soft)] border border-[var(--cv-border)] flex items-center justify-center text-[var(--cv-ink)] mb-3">
+                <FileUp className="w-6 h-6" />
+              </div>
+              <span className="text-sm font-semibold text-[var(--cv-ink)]">
+                {uploading ? 'Extracting text and analyzing skills...' : 'Drag & drop your PDF or DOCX resume, or click to browse'}
               </span>
-              <span className="text-xs text-slate-500 mt-1">
-                Extracts skills, education, projects, experience, and certifications locally via PyMuPDF / python-docx
+              <span className="text-xs text-[var(--cv-muted)] mt-1">
+                Supported formats: PDF, DOCX (max 5 MB) • Extracted locally via PyMuPDF / python-docx
               </span>
+              {uploading && (
+                <div className="mt-4 w-56 h-2 rounded-full bg-[var(--cv-soft)] overflow-hidden">
+                  <div className="h-full w-2/3 rounded-full bg-[#8B4F67] animate-pulse" />
+                </div>
+              )}
               <input type="file" accept=".pdf,.docx" onChange={handleFileUpload} className="hidden" disabled={uploading} />
             </label>
-            {uploadError && <p className="mt-3 text-sm text-rose-600 font-medium">{uploadError}</p>}
-            {uploadSuccess && <p className="mt-3 text-sm text-emerald-600 font-medium">{uploadSuccess}</p>}
+            {uploadError && <p className="mt-3 text-sm text-[#8B4F67] dark:text-[#D6BCCF] font-medium">{uploadError}</p>}
+            {uploadSuccess && <p className="mt-3 text-sm text-[var(--cv-ink)] font-medium">{uploadSuccess}</p>}
           </div>
 
           {latest_resume && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-slate-900">Detected Skills ({latest_resume.extracted?.skills?.length || 0})</h3>
-                  <span className="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium">
-                    {latest_resume.word_count} words
-                  </span>
+            <>
+              {/* AI Resume Score + Missing Skills & Improvement Suggestions */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div className="lg:col-span-4 glass-sage p-6 flex flex-col justify-between space-y-4">
+                  <div>
+                    <div className="text-xs font-semibold uppercase tracking-wider text-[var(--cv-muted)]">
+                      AI Resume Completeness &amp; Fit
+                    </div>
+                    <div className="text-4xl font-bold text-[var(--cv-ink)] mt-2">{resumeScore}/100</div>
+                    <div className="mt-2 h-2 w-full rounded-full bg-[var(--cv-subtle)] overflow-hidden">
+                      <div className="h-full rounded-full bg-gradient-to-r from-[#8B4F67] to-[#9E7398]" style={{ width: `${resumeScore}%` }} />
+                    </div>
+                  </div>
+                  <div className="text-xs text-[var(--cv-muted)] pt-2 border-t border-[var(--cv-border)]">
+                    Active file: <strong className="text-[var(--cv-ink)]">{latest_resume.filename}</strong> ({latest_resume.word_count} words)
+                  </div>
                 </div>
-                <div className="space-y-3">
-                  {Object.entries(latest_resume.extracted?.skills_by_category || {}).map(([cat, list]) => (
-                    <div key={cat}>
-                      <div className="text-xs font-semibold text-slate-500 mb-1.5">{cat}</div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {list.map((s) => (
-                          <span key={s} className="px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
-                            {s}
-                          </span>
-                        ))}
+
+                <div className="lg:col-span-4 glass-card p-6 space-y-2.5">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[var(--cv-muted)]">
+                    Missing Skills ({target_gap?.role_title || 'Target Role'})
+                  </div>
+                  {target_gap?.missing_core?.length || target_gap?.missing_secondary?.length ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {(target_gap.missing_core || []).map((sk) => (
+                        <span key={sk} className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#8B4F67] text-[#F2EAEF]">
+                          {sk} (Core)
+                        </span>
+                      ))}
+                      {(target_gap.missing_secondary || []).slice(0, 5).map((sk) => (
+                        <span key={sk} className="px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--cv-subtle)] text-[var(--cv-muted)] border border-[var(--cv-border)]">
+                          {sk}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-[var(--cv-ink)] font-medium">All target role skills covered on your resume.</p>
+                  )}
+                </div>
+
+                <div className="lg:col-span-4 glass-card p-6 space-y-2.5">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[var(--cv-muted)]">
+                    Improvement Suggestions
+                  </div>
+                  {resumeSuggestions.length > 0 ? (
+                    <ul className="space-y-1.5 text-xs text-[var(--cv-ink)] list-disc pl-4">
+                      {resumeSuggestions.slice(0, 3).map((tip, idx) => (
+                        <li key={idx}>{tip}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-xs text-[var(--cv-ink)] font-medium">Strong section coverage detected across skills, education, and experience.</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div className="lg:col-span-5 glass-card p-6 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-bold text-[var(--cv-ink)]">Identified Skills ({latest_resume.extracted?.skills?.length || 0})</h3>
+                    <span className="text-xs px-2.5 py-1 rounded-full bg-[var(--cv-soft)] text-[var(--cv-ink)] font-medium">
+                      {latest_resume.word_count} words
+                    </span>
+                  </div>
+                  <div className="space-y-3">
+                    {Object.entries(latest_resume.extracted?.skills_by_category || {}).map(([cat, list]) => (
+                      <div key={cat}>
+                        <div className="text-xs font-semibold text-[var(--cv-muted)] mb-1.5">{cat}</div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {list.map((s) => (
+                            <span key={s} className="px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--cv-soft)] text-[var(--cv-ink)]">
+                              {s}
+                            </span>
+                          ))}
+                        </div>
                       </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="lg:col-span-7 glass-card p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+                  {[
+                    { title: 'Education', items: latest_resume.extracted?.education },
+                    { title: 'Experience & Internships', items: latest_resume.extracted?.experience },
+                    { title: 'Projects', items: latest_resume.extracted?.projects },
+                    { title: 'Certifications', items: latest_resume.extracted?.certifications },
+                  ].map((sec) => (
+                    <div key={sec.title} className="bg-[var(--cv-subtle)] rounded-xl p-4 border border-[var(--cv-border)]">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--cv-ink)] mb-2">{sec.title}</h4>
+                      {sec.items?.length ? (
+                        <ul className="space-y-1.5 text-xs text-[var(--cv-ink)] list-disc pl-4">
+                          {sec.items.slice(0, 6).map((line, i) => (
+                            <li key={i}>{line}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-xs text-[var(--cv-muted)]">No explicit entries detected.</p>
+                      )}
                     </div>
                   ))}
                 </div>
               </div>
-
-              <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs grid grid-cols-1 md:grid-cols-2 gap-5">
-                {[
-                  { title: 'Education', items: latest_resume.extracted?.education },
-                  { title: 'Experience & Internships', items: latest_resume.extracted?.experience },
-                  { title: 'Projects', items: latest_resume.extracted?.projects },
-                  { title: 'Certifications', items: latest_resume.extracted?.certifications },
-                ].map((sec) => (
-                  <div key={sec.title} className="bg-slate-50 rounded-xl p-4 border border-slate-100">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">{sec.title}</h4>
-                    {sec.items?.length ? (
-                      <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-4">
-                        {sec.items.slice(0, 6).map((line, i) => (
-                          <li key={i}>{line}</li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-xs text-slate-400">No explicit entries detected.</p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
+            </>
           )}
         </div>
       )}
@@ -195,31 +312,38 @@ export default function CareerIntelligencePage({ data, onRefresh }) {
                     max="5"
                     value={riasecAnswers[q.id] || 3}
                     onChange={(e) => setRiasecAnswers({ ...riasecAnswers, [q.id]: Number(e.target.value) })}
-                    className="w-full accent-indigo-600"
+                    className="w-full accent-[#8B4F67]"
                   />
                 </div>
               ))}
             </div>
-            <button type="submit" className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">
+            <button type="submit" className="px-5 py-2.5 rounded-xl bg-[#8B4F67] text-[#F2EAEF] text-sm font-semibold hover:bg-[#3A004D] dark:hover:bg-[#9E7398] transition">
               Compute CS Work-Style Profile
             </button>
           </form>
 
           <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between">
             <div>
-              <h3 className="font-bold text-slate-900 mb-1">CS Engineering Radar Profile</h3>
-              <p className="text-xs text-slate-500 mb-4">
+              <h3 className="font-bold text-[var(--cv-ink)] mb-1">CS Engineering Radar Profile</h3>
+              <p className="text-xs text-[var(--cv-muted)] mb-4">
                 Your engineering preferences directly weight career compatibility scores in Explainable Matches.
               </p>
               {radarData.length ? (
                 <div className="h-72">
                   <ResponsiveContainer width="100%" height="100%">
                     <RadarChart data={radarData}>
-                      <PolarGrid />
-                      <PolarAngleAxis dataKey="dimension" tick={{ fontSize: 11 }} />
-                      <PolarRadiusAxis domain={[0, 100]} tick={{ fontSize: 10 }} />
-                      <Radar dataKey="score" stroke="#4f46e5" fill="#6366f1" fillOpacity={0.35} />
-                      <Tooltip />
+                      <PolarGrid stroke={isDark ? 'rgba(214,188,207,0.18)' : 'rgba(139,79,103,0.18)'} />
+                      <PolarAngleAxis dataKey="dimension" tick={{ fontSize: 11, fill: isDark ? '#F2EAEF' : '#3A004D' }} />
+                      <PolarRadiusAxis domain={[0, 100]} tick={{ fontSize: 10, fill: isDark ? '#D6BCCF' : '#6E526B' }} />
+                      <Radar dataKey="score" stroke={isDark ? '#D6BCCF' : '#8B4F67'} fill={isDark ? '#9E7398' : '#8B4F67'} fillOpacity={0.35} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: isDark ? '#270733' : '#FAF5F8',
+                          borderColor: isDark ? 'rgba(214,188,207,0.28)' : 'rgba(139,79,103,0.25)',
+                          borderRadius: '12px',
+                          color: isDark ? '#F2EAEF' : '#3A004D',
+                        }}
+                      />
                     </RadarChart>
                   </ResponsiveContainer>
                 </div>
@@ -275,9 +399,9 @@ export default function CareerIntelligencePage({ data, onRefresh }) {
                             +{fc.contribution} / {fc.max}
                           </span>
                         </div>
-                        <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                        <div className="h-2 rounded-full bg-[var(--cv-soft)] overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-blue-500 to-violet-600"
+                            className="h-full rounded-full bg-gradient-to-r from-[#8B4F67] to-[#9E7398]"
                             style={{ width: `${Math.min(100, (fc.contribution / fc.max) * 100)}%` }}
                           />
                         </div>
@@ -346,7 +470,7 @@ export default function CareerIntelligencePage({ data, onRefresh }) {
                 );
               })}
             </div>
-            <button onClick={handleCompare} className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">
+            <button onClick={handleCompare} className="px-4 py-2 rounded-xl bg-[#8B4F67] hover:bg-[#3A004D] dark:hover:bg-[#9E7398] text-[#F2EAEF] text-xs font-semibold transition">
               Compare Selected Roles (up to 3)
             </button>
 

@@ -1,10 +1,23 @@
 import { useEffect, useState } from 'react';
-import { BarChart3, Download } from 'lucide-react';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { BarChart3, Download, FileText, TrendingUp } from 'lucide-react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import { api } from '../api';
+import { useTheme } from '../context/ThemeContext';
 
 export default function AnalyticsPage() {
+  const { isDark } = useTheme();
   const [analytics, setAnalytics] = useState(null);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   useEffect(() => {
     api.getAnalytics().then(setAnalytics);
@@ -15,6 +28,7 @@ export default function AnalyticsPage() {
   }
 
   const sc = analytics.scorecards;
+  const trends = analytics.trends || { interview_trend: [], coding_trend: [] };
 
   const cards = [
     {
@@ -22,42 +36,42 @@ export default function AnalyticsPage() {
       value: `${sc.career_alignment.score}%`,
       sub: sc.career_alignment.label,
       note: sc.career_alignment.note,
-      accent: 'text-blue-600',
+      accent: 'text-[var(--cv-ink)]',
     },
     {
       title: 'Skill Proficiency (Verified Ratio)',
       value: `${sc.skill_proficiency.score}%`,
       sub: `${sc.skill_proficiency.demonstrated_count} demonstrated / ${sc.skill_proficiency.claimed_count} claimed`,
       note: sc.skill_proficiency.note,
-      accent: 'text-emerald-600',
+      accent: 'text-[var(--cv-accent)] dark:text-[#D6BCCF]',
     },
     {
       title: 'Interview Score',
       value: sc.interview_score.score !== null ? `${sc.interview_score.score}/100` : '—',
       sub: `${sc.interview_score.sessions_count} evaluated session(s)`,
       note: sc.interview_score.note,
-      accent: 'text-indigo-600',
+      accent: 'text-[var(--cv-ink)]',
     },
     {
       title: 'DSA Coding Score',
       value: sc.coding_score.score !== null ? `${sc.coding_score.score}%` : '—',
       sub: `${sc.coding_score.problems_solved} problem(s) solved (${sc.coding_score.submissions_count} runs)`,
       note: sc.coding_score.note,
-      accent: 'text-violet-600',
+      accent: 'text-[var(--cv-accent)] dark:text-[#D6BCCF]',
     },
     {
       title: 'Communication Feedback',
       value: sc.communication_feedback.score !== null ? `${sc.communication_feedback.score}/100` : '—',
       sub: 'Clarity & structure average',
       note: sc.communication_feedback.note,
-      accent: 'text-sky-600',
+      accent: 'text-[var(--cv-ink)]',
     },
     {
       title: 'Session Integrity (Review Events)',
       value: `${sc.session_integrity.review_events} flag(s)`,
       sub: `${sc.session_integrity.total_events} total logged event(s)`,
       note: sc.session_integrity.note,
-      accent: 'text-amber-600',
+      accent: 'text-[var(--cv-accent)] dark:text-[#D6BCCF]',
     },
   ];
 
@@ -68,6 +82,21 @@ export default function AnalyticsPage() {
     { metric: 'DSA Coding', score: sc.coding_score.score || 0 },
     { metric: 'Communication', score: sc.communication_feedback.score || 0 },
   ];
+
+  const downloadPdf = async () => {
+    setDownloadingPdf(true);
+    try {
+      const blob = await api.downloadReadinessPdf();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'careervision_readiness_report.pdf';
+      a.click();
+      URL.revokeObjectURL(url);
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
 
   const downloadJson = () => {
     const blob = new Blob([JSON.stringify(analytics, null, 2)], { type: 'application/json' });
@@ -86,15 +115,25 @@ export default function AnalyticsPage() {
           <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">Module 08</span>
           <h2 className="text-2xl font-bold text-slate-900">Unified Performance Analytics</h2>
           <p className="text-sm text-slate-500">
-            Track your career readiness, verified skills, interview performance, coding accuracy, and session integrity in one place.
+            Track your career readiness, verified skills, interview trends, coding accuracy, and export official reports.
           </p>
         </div>
-        <button
-          onClick={downloadJson}
-          className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold inline-flex items-center gap-1.5"
-        >
-          <Download className="w-4 h-4" /> Export Performance Report (JSON)
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={downloadPdf}
+            disabled={downloadingPdf}
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+          >
+            <FileText className="w-4 h-4" />
+            {downloadingPdf ? 'Generating PDF...' : 'Download PDF Readiness Report'}
+          </button>
+          <button
+            onClick={downloadJson}
+            className="px-4 py-2 rounded-xl bg-[#3A004D] hover:bg-[#8B4F67] text-[#F2EAEF] text-xs font-semibold inline-flex items-center gap-1.5 transition"
+          >
+            <Download className="w-4 h-4" /> Export JSON
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -110,21 +149,72 @@ export default function AnalyticsPage() {
         ))}
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
-        <div className="flex items-center gap-2 mb-4">
-          <BarChart3 className="w-5 h-5 text-indigo-600" />
-          <h3 className="font-bold text-slate-900">Separated Competency Profile</h3>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+          <div className="flex items-center gap-2 mb-4">
+            <BarChart3 className="w-5 h-5 text-[#8B4F67] dark:text-[#D6BCCF]" />
+            <h3 className="font-bold text-[var(--cv-ink)]">Separated Competency Profile</h3>
+          </div>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData}>
+                <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(214,188,207,0.16)' : 'rgba(139,79,103,0.16)'} />
+                <XAxis dataKey="metric" tick={{ fontSize: 12, fill: isDark ? '#D6BCCF' : '#6E526B' }} />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: isDark ? '#D6BCCF' : '#6E526B' }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: isDark ? '#270733' : '#FAF5F8',
+                    borderColor: isDark ? 'rgba(214,188,207,0.28)' : 'rgba(139,79,103,0.25)',
+                    borderRadius: '12px',
+                    color: isDark ? '#F2EAEF' : '#3A004D',
+                  }}
+                />
+                <Bar dataKey="score" fill={isDark ? '#D6BCCF' : '#8B4F67'} radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
-        <div className="h-64">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis dataKey="metric" tick={{ fontSize: 12 }} />
-              <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Bar dataKey="score" fill="#4f46e5" radius={[8, 8, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+          <div className="flex items-center gap-2 mb-4">
+            <TrendingUp className="w-5 h-5 text-[#8B4F67] dark:text-[#D6BCCF]" />
+            <h3 className="font-bold text-[var(--cv-ink)]">Interview &amp; DSA Progress Over Time</h3>
+          </div>
+          {trends.interview_trend?.length > 0 || trends.coding_trend?.length > 0 ? (
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart
+                  data={
+                    trends.interview_trend.length >= trends.coding_trend.length
+                      ? trends.interview_trend
+                      : trends.coding_trend
+                  }
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(214,188,207,0.16)' : 'rgba(139,79,103,0.16)'} />
+                  <XAxis dataKey="attempt" tick={{ fontSize: 11, fill: isDark ? '#D6BCCF' : '#6E526B' }} />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: isDark ? '#D6BCCF' : '#6E526B' }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: isDark ? '#270733' : '#FAF5F8',
+                      borderColor: isDark ? 'rgba(214,188,207,0.28)' : 'rgba(139,79,103,0.25)',
+                      borderRadius: '12px',
+                      color: isDark ? '#F2EAEF' : '#3A004D',
+                    }}
+                  />
+                  {trends.interview_trend.length > 0 && (
+                    <Line type="monotone" dataKey="score" name="Interview Score" stroke={isDark ? '#F2EAEF' : '#3A004D'} strokeWidth={2.5} />
+                  )}
+                  {trends.coding_trend.length > 0 && (
+                    <Line type="monotone" dataKey="pass_rate" name="DSA Pass %" stroke="#9E7398" strokeWidth={2.5} />
+                  )}
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <div className="h-64 flex items-center justify-center text-xs text-slate-400">
+              Complete 1+ interviews or DSA submissions to see score progression over time.
+            </div>
+          )}
         </div>
       </div>
     </div>

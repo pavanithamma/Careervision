@@ -5,10 +5,15 @@ __pycache__/
 .venv/
 venv/
 .env
+.pytest_cache/
 
-# SQLite local database
+# SQLite local database & backups
 *.db
 database/*.db
+database/backups/
+
+# TLS private keys / local certificates
+certs/
 
 # Node / Frontend
 node_modules/

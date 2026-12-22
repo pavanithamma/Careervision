@@ -13,6 +13,38 @@ from typing import Any, Dict, List
 from utils.skill_extractor import normalize_skill_list
 
 
+SKILL_PREREQUISITES: Dict[str, List[str]] = {
+    "Machine Learning": ["Python", "Pandas", "Statistics"],
+    "Scikit-learn": ["Python", "NumPy", "Pandas"],
+    "XGBoost": ["Python", "Machine Learning"],
+    "PyTorch": ["Python", "NumPy", "Deep Learning"],
+    "Deep Learning": ["Python", "NumPy", "Machine Learning"],
+    "NLP": ["Python", "Machine Learning"],
+    "RAG": ["Python", "NLP", "Vector Databases"],
+    "Transformers": ["Python", "PyTorch", "NLP"],
+    "FastAPI": ["Python", "REST API"],
+    "MLOps": ["Docker", "Git", "Machine Learning"],
+    "Kubernetes": ["Docker", "Linux"],
+    "React": ["HTML", "CSS", "JavaScript"],
+    "Next.js": ["React", "TypeScript"],
+    "TypeScript": ["JavaScript"],
+    "Apache Spark": ["Python", "SQL"],
+    "Airflow": ["Python", "ETL"],
+    "Terraform": ["Linux", "AWS"],
+}
+
+
+def _collect_prerequisites(skills: List[str], known: set[str]) -> List[Dict[str, Any]]:
+    prereqs: List[Dict[str, Any]] = []
+    seen: set[str] = set()
+    for sk in skills:
+        for req in SKILL_PREREQUISITES.get(sk, []):
+            if req not in seen:
+                seen.add(req)
+                prereqs.append({"skill": req, "met": req in known})
+    return prereqs
+
+
 def generate_learning_roadmap(
     student_skills: List[str],
     role: Dict[str, Any],
@@ -52,6 +84,7 @@ def generate_learning_roadmap(
                     "missing_targets": missing_targets,
                     "status": "Completed" if checked_done else ("Mastered / Review" if is_completed_skill else "Recommended"),
                     "completed": checked_done,
+                    "prerequisites": _collect_prerequisites(target_skills, known),
                     "priority_rank": 0 if touches_core else (1 if missing_targets else 2),
                 }
             )
@@ -75,6 +108,7 @@ def generate_learning_roadmap(
                 "missing_targets": [skill],
                 "status": "Completed" if checked_done else "Recommended",
                 "completed": checked_done,
+                "prerequisites": _collect_prerequisites([skill], known),
                 "priority_rank": 0 if is_core else 1,
             }
         )

@@ -1,10 +1,334 @@
 @import "tailwindcss";
 
+:root {
+  /* Matte Velvet Plum Palette Tokens (Light Mode) */
+  --cv-plum: #3A004D;
+  --cv-berry: #8B4F67;
+  --cv-mauve: #9E7398;
+  --cv-lilac: #D6BCCF;
+  --cv-mist: #F2EAEF;
+
+  --cv-bg: #EFE7EC;
+  --cv-ink: #3A004D;
+  --cv-muted: #6E526B;
+  --cv-accent: #8B4F67;
+  --cv-accent-hover: #3A004D;
+  --cv-accent-ink: #F2EAEF;
+  --cv-soft: rgba(214, 188, 207, 0.42);
+  --cv-subtle: rgba(242, 234, 239, 0.72);
+  --cv-border: rgba(139, 79, 103, 0.16);
+  --cv-input-bg: rgba(255, 252, 254, 0.72);
+  --cv-dropdown-bg: rgba(250, 245, 248, 0.92);
+
+  --cv-glass-bg: rgba(250, 244, 248, 0.56);
+  --cv-glass-sage: rgba(214, 188, 207, 0.34);
+  --cv-glass-sidebar: rgba(247, 240, 244, 0.58);
+  --cv-glass-navbar: rgba(247, 240, 244, 0.60);
+  --cv-glass-border: rgba(255, 255, 255, 0.76);
+  --cv-glass-shadow: 0 10px 30px -14px rgba(58, 0, 77, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --cv-glass-shadow-hover: 0 14px 34px -14px rgba(58, 0, 77, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+html.dark {
+  /* Matte Velvet Plum Palette Tokens (Dark Mode) */
+  --cv-bg: #17041E;
+  --cv-ink: #F2EAEF;
+  --cv-muted: #D6BCCF;
+  --cv-accent: #8B4F67;
+  --cv-accent-hover: #9E7398;
+  --cv-accent-ink: #F2EAEF;
+  --cv-soft: rgba(139, 79, 103, 0.28);
+  --cv-subtle: rgba(68, 20, 78, 0.40);
+  --cv-border: rgba(214, 188, 207, 0.16);
+  --cv-input-bg: rgba(34, 6, 44, 0.66);
+  --cv-dropdown-bg: rgba(38, 7, 48, 0.94);
+
+  --cv-glass-bg: rgba(58, 0, 77, 0.34);
+  --cv-glass-sage: rgba(139, 79, 103, 0.24);
+  --cv-glass-sidebar: rgba(34, 6, 44, 0.56);
+  --cv-glass-navbar: rgba(34, 6, 44, 0.58);
+  --cv-glass-border: rgba(214, 188, 207, 0.18);
+  --cv-glass-shadow: 0 14px 34px -14px rgba(10, 1, 14, 0.70), inset 0 1px 0 rgba(242, 234, 239, 0.08);
+  --cv-glass-shadow-hover: 0 18px 38px -14px rgba(10, 1, 14, 0.82), inset 0 1px 0 rgba(242, 234, 239, 0.12);
+}
+
 @layer base {
+  html,
   body {
     font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: var(--cv-bg);
+    color: var(--cv-ink);
     margin: 0;
+    line-height: 1.5;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+}
+
+/* Matte Velvet Plum & Lilac Ambient Canvas */
+.cv-mesh-bg {
+  background-color: #EFE7EC;
+  background-image:
+    radial-gradient(circle at 50% 35%, rgba(242, 234, 239, 0.92) 0%, transparent 58%),
+    radial-gradient(circle at 12% 14%, rgba(158, 115, 152, 0.22) 0px, transparent 48%),
+    radial-gradient(circle at 86% 12%, rgba(139, 79, 103, 0.18) 0px, transparent 46%),
+    radial-gradient(circle at 82% 86%, rgba(214, 188, 207, 0.36) 0px, transparent 50%);
+  background-attachment: fixed;
+}
+
+html.dark .cv-mesh-bg {
+  background-color: #17041E;
+  background-image:
+    radial-gradient(circle at 50% 36%, rgba(139, 79, 103, 0.26) 0%, transparent 58%),
+    radial-gradient(circle at 12% 12%, rgba(58, 0, 77, 0.85) 0px, transparent 52%),
+    radial-gradient(circle at 88% 12%, rgba(158, 115, 152, 0.18) 0px, transparent 48%),
+    radial-gradient(circle at 82% 88%, rgba(58, 0, 77, 0.65) 0px, transparent 50%);
+  background-attachment: fixed;
+}
+
+/* Matte Frosted Glassmorphism System */
+.glass-card,
+.cv-glass-card {
+  background: var(--cv-glass-bg) !important;
+  backdrop-filter: blur(22px) saturate(112%);
+  -webkit-backdrop-filter: blur(22px) saturate(112%);
+  border: 1px solid var(--cv-glass-border) !important;
+  border-radius: 18px;
+  box-shadow: var(--cv-glass-shadow);
+  transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.glass-card-interactive:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--cv-glass-shadow-hover);
+  border-color: var(--cv-mauve) !important;
+}
+
+.glass-sage,
+.cv-glass-mint {
+  background: var(--cv-glass-sage) !important;
+  backdrop-filter: blur(20px) saturate(112%);
+  -webkit-backdrop-filter: blur(20px) saturate(112%);
+  border: 1px solid var(--cv-glass-border) !important;
+  border-radius: 18px;
+  box-shadow: var(--cv-glass-shadow);
+}
+
+.glass-sidebar,
+.cv-glass-sidebar {
+  background: var(--cv-glass-sidebar);
+  backdrop-filter: blur(24px) saturate(112%);
+  -webkit-backdrop-filter: blur(24px) saturate(112%);
+  border: 1px solid var(--cv-glass-border);
+  box-shadow: var(--cv-glass-shadow);
+}
+
+.glass-navbar,
+.cv-glass-navbar {
+  background: var(--cv-glass-navbar);
+  backdrop-filter: blur(24px) saturate(112%);
+  -webkit-backdrop-filter: blur(24px) saturate(112%);
+  border: 1px solid var(--cv-glass-border);
+  box-shadow: var(--cv-glass-shadow);
+}
+
+.glass-dropdown {
+  background: var(--cv-dropdown-bg) !important;
+  backdrop-filter: blur(24px) saturate(114%);
+  -webkit-backdrop-filter: blur(24px) saturate(114%);
+  border: 1px solid var(--cv-glass-border) !important;
+  border-radius: 16px;
+  box-shadow: var(--cv-glass-shadow-hover);
+}
+
+/* Harmonize module panels cleanly to Matte Glassmorphism in Light & Dark Mode */
+.cv-app-shell .bg-white.rounded-3xl,
+.cv-app-shell .bg-white.rounded-2xl,
+.cv-app-shell .bg-white.rounded-xl {
+  background: var(--cv-glass-bg) !important;
+  backdrop-filter: blur(20px) saturate(112%);
+  -webkit-backdrop-filter: blur(20px) saturate(112%);
+  border: 1px solid var(--cv-glass-border) !important;
+  border-radius: 18px;
+  box-shadow: var(--cv-glass-shadow);
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.cv-app-shell .bg-white.rounded-2xl:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--cv-glass-shadow-hover);
+}
+
+.cv-app-shell .bg-slate-50,
+.cv-app-shell .bg-slate-50\/70,
+.cv-app-shell .bg-slate-100,
+.cv-app-shell .bg-slate-100\/80 {
+  background-color: var(--cv-subtle) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.cv-app-shell .border-slate-200,
+.cv-app-shell .border-slate-200\/70,
+.cv-app-shell .border-slate-100,
+.cv-app-shell .border-slate-300 {
+  border-color: var(--cv-border) !important;
+}
+
+.cv-app-shell .divide-slate-100 > :not(:last-child) {
+  border-color: var(--cv-border) !important;
+}
+
+/* Translucent Glass Form Inputs */
+.cv-app-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.cv-app-shell select,
+.cv-app-shell textarea {
+  background-color: var(--cv-input-bg) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--cv-ink) !important;
+  border-color: var(--cv-border) !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.cv-app-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+.cv-app-shell select:focus,
+.cv-app-shell textarea:focus {
+  outline: none !important;
+  border-color: var(--cv-mauve) !important;
+  box-shadow: 0 0 0 3px rgba(158, 115, 152, 0.22) !important;
+}
+
+.cv-app-shell input::placeholder,
+.cv-app-shell textarea::placeholder {
+  color: var(--cv-muted) !important;
+  opacity: 0.72;
+}
+
+/* Semantic Typography */
+.cv-app-shell .text-slate-900,
+.cv-app-shell .text-slate-800 {
+  color: var(--cv-ink) !important;
+}
+.cv-app-shell .text-slate-700,
+.cv-app-shell .text-slate-600,
+.cv-app-shell .text-slate-500,
+.cv-app-shell .text-slate-400 {
+  color: var(--cv-muted) !important;
+}
+
+/* Harmonize Buttons, Pills & Alerts Strictly Into the 5-Swatch Plum Palette */
+.cv-app-shell .from-blue-600.to-indigo-600,
+.cv-app-shell .from-indigo-600.to-violet-600,
+.cv-app-shell .bg-indigo-600,
+.cv-app-shell .bg-blue-600,
+.cv-app-shell .bg-emerald-600 {
+  background-image: none !important;
+  background-color: var(--cv-accent) !important;
+  color: var(--cv-accent-ink) !important;
+  box-shadow: 0 6px 18px -6px rgba(58, 0, 77, 0.35);
+}
+
+.cv-app-shell .from-blue-600.to-indigo-600:hover,
+.cv-app-shell .from-indigo-600.to-violet-600:hover,
+.cv-app-shell .hover\:bg-indigo-700:hover,
+.cv-app-shell .hover\:bg-indigo-500:hover,
+.cv-app-shell .hover\:bg-emerald-700:hover {
+  background-color: var(--cv-accent-hover) !important;
+}
+
+.cv-app-shell .bg-indigo-50,
+.cv-app-shell .bg-indigo-50\/50,
+.cv-app-shell .bg-indigo-50\/30,
+.cv-app-shell .bg-blue-50,
+.cv-app-shell .bg-violet-50,
+.cv-app-shell .bg-emerald-50,
+.cv-app-shell .bg-emerald-50\/60,
+.cv-app-shell .bg-emerald-50\/50,
+.cv-app-shell .bg-amber-50,
+.cv-app-shell .bg-rose-50,
+.cv-app-shell .bg-indigo-100,
+.cv-app-shell .bg-violet-100,
+.cv-app-shell .bg-amber-100 {
+  background-color: var(--cv-soft) !important;
+  border-color: var(--cv-border) !important;
+  color: var(--cv-ink) !important;
+}
+
+.cv-app-shell .bg-rose-100 {
+  background-color: rgba(139, 79, 103, 0.25) !important;
+  color: var(--cv-ink) !important;
+}
+
+.cv-app-shell .text-indigo-700,
+.cv-app-shell .text-indigo-800,
+.cv-app-shell .text-indigo-900,
+.cv-app-shell .text-blue-700,
+.cv-app-shell .text-blue-600,
+.cv-app-shell .text-violet-700,
+.cv-app-shell .text-violet-800,
+.cv-app-shell .text-violet-900,
+.cv-app-shell .text-amber-700,
+.cv-app-shell .text-amber-800,
+.cv-app-shell .text-amber-900,
+.cv-app-shell .text-amber-600,
+.cv-app-shell .text-indigo-600,
+.cv-app-shell .text-sky-600,
+.cv-app-shell .text-emerald-700,
+.cv-app-shell .text-emerald-800,
+.cv-app-shell .text-emerald-900,
+.cv-app-shell .text-emerald-600,
+.cv-app-shell .text-rose-700,
+.cv-app-shell .text-rose-800,
+.cv-app-shell .text-rose-600 {
+  color: var(--cv-ink) !important;
+}
+
+.cv-app-shell .border-indigo-200,
+.cv-app-shell .border-indigo-100,
+.cv-app-shell .border-violet-100,
+.cv-app-shell .border-violet-200,
+.cv-app-shell .border-emerald-200,
+.cv-app-shell .border-blue-200,
+.cv-app-shell .border-amber-200,
+.cv-app-shell .border-rose-200,
+.cv-app-shell .border-rose-300 {
+  border-color: var(--cv-border) !important;
+}
+
+.cv-app-shell .hover\:bg-slate-50:hover,
+.cv-app-shell .hover\:bg-slate-100:hover,
+.cv-app-shell .hover\:bg-indigo-100:hover,
+.cv-app-shell .hover\:bg-violet-100:hover,
+.cv-app-shell .hover\:bg-emerald-100:hover {
+  background-color: var(--cv-soft) !important;
+}
+
+/* Dark Mode Neutral White Surface Fallbacks */
+html.dark .cv-app-shell .bg-white:not(.rounded-2xl):not(.rounded-xl):not(.rounded-3xl) {
+  background-color: rgba(58, 0, 77, 0.45) !important;
+  color: var(--cv-ink) !important;
+}
+
+@keyframes cvFadeEnter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cv-page-enter {
+  animation: cvFadeEnter 0.22s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-page-enter,
+  .glass-card,
+  .cv-glass-card {
+    animation: none !important;
+    transition: none !important;
   }
 }
