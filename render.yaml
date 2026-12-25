@@ -1,0 +1,32 @@
+databases:
+  - name: careervision-db
+    databaseName: careervision
+    user: careervision
+    plan: free
+
+services:
+  - type: web
+    name: careervision
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: careervision-db
+          property: connectionString
+      - key: CAREERVISION_SANDBOX_MODE
+        value: subprocess
+      - key: CAREERVISION_ADMIN_EMAIL
+        value: admin@careervision.edu
+      - key: CAREERVISION_ADMIN_NAME
+        value: CareerVision Administrator
+      - key: CAREERVISION_ADMIN_PASSWORD
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: GEMINI_API_KEY
+        sync: false
