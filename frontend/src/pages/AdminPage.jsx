@@ -431,7 +431,7 @@ export default function AdminPage({ activeTab = 'admin_overview', onNavigate }) 
                       <td className="py-2.5 px-3">
                         <span
                           className={`px-2 py-0.5 rounded-full font-semibold uppercase text-[10px] ${
-                            u.role === 'admin' ? 'bg-[#3A004D] text-[#F2EAEF]' : 'bg-[var(--cv-soft)] text-[var(--cv-ink)]'
+                            u.role === 'admin' ? 'bg-gradient-to-r from-[#6344F5] to-[#8B5CF6] text-white' : 'bg-[var(--cv-soft)] text-[var(--cv-ink)]'
                           }`}
                         >
                           {u.role}

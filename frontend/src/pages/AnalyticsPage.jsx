@@ -43,7 +43,7 @@ export default function AnalyticsPage() {
       value: `${sc.skill_proficiency.score}%`,
       sub: `${sc.skill_proficiency.demonstrated_count} demonstrated / ${sc.skill_proficiency.claimed_count} claimed`,
       note: sc.skill_proficiency.note,
-      accent: 'text-[var(--cv-accent)] dark:text-[#D6BCCF]',
+      accent: 'text-[var(--cv-accent)]',
     },
     {
       title: 'Interview Score',
@@ -57,7 +57,7 @@ export default function AnalyticsPage() {
       value: sc.coding_score.score !== null ? `${sc.coding_score.score}%` : '—',
       sub: `${sc.coding_score.problems_solved} problem(s) solved (${sc.coding_score.submissions_count} runs)`,
       note: sc.coding_score.note,
-      accent: 'text-[var(--cv-accent)] dark:text-[#D6BCCF]',
+      accent: 'text-[var(--cv-accent)]',
     },
     {
       title: 'Communication Feedback',
@@ -71,7 +71,7 @@ export default function AnalyticsPage() {
       value: `${sc.session_integrity.review_events} flag(s)`,
       sub: `${sc.session_integrity.total_events} total logged event(s)`,
       note: sc.session_integrity.note,
-      accent: 'text-[var(--cv-accent)] dark:text-[#D6BCCF]',
+      accent: 'text-[var(--cv-accent)]',
     },
   ];
 
@@ -129,7 +129,7 @@ export default function AnalyticsPage() {
           </button>
           <button
             onClick={downloadJson}
-            className="px-4 py-2 rounded-xl bg-[#3A004D] hover:bg-[#8B4F67] text-[#F2EAEF] text-xs font-semibold inline-flex items-center gap-1.5 transition"
+            className="px-4 py-2 rounded-full bg-[var(--cv-input-bg)] hover:bg-[var(--cv-soft)] border border-[var(--cv-border)] text-[var(--cv-ink)] text-xs font-semibold inline-flex items-center gap-1.5 transition shadow-xs"
           >
             <Download className="w-4 h-4" /> Export JSON
           </button>
@@ -152,24 +152,24 @@ export default function AnalyticsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
           <div className="flex items-center gap-2 mb-4">
-            <BarChart3 className="w-5 h-5 text-[#8B4F67] dark:text-[#D6BCCF]" />
+            <BarChart3 className="w-5 h-5 text-[var(--cv-accent)]" />
             <h3 className="font-bold text-[var(--cv-ink)]">Separated Competency Profile</h3>
           </div>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(214,188,207,0.16)' : 'rgba(139,79,103,0.16)'} />
-                <XAxis dataKey="metric" tick={{ fontSize: 12, fill: isDark ? '#D6BCCF' : '#6E526B' }} />
-                <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: isDark ? '#D6BCCF' : '#6E526B' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(196,181,253,0.14)' : 'rgba(99,68,245,0.10)'} />
+                <XAxis dataKey="metric" tick={{ fontSize: 12, fill: isDark ? '#B6B1D4' : '#5F5D75' }} />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: isDark ? '#B6B1D4' : '#5F5D75' }} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDark ? '#270733' : '#FAF5F8',
-                    borderColor: isDark ? 'rgba(214,188,207,0.28)' : 'rgba(139,79,103,0.25)',
-                    borderRadius: '12px',
-                    color: isDark ? '#F2EAEF' : '#3A004D',
+                    backgroundColor: isDark ? 'rgba(22,19,44,0.96)' : 'rgba(255,255,255,0.96)',
+                    borderColor: isDark ? 'rgba(196,181,253,0.24)' : 'rgba(99,68,245,0.18)',
+                    borderRadius: '16px',
+                    color: isDark ? '#F5F3FF' : '#17152B',
                   }}
                 />
-                <Bar dataKey="score" fill={isDark ? '#D6BCCF' : '#8B4F67'} radius={[6, 6, 0, 0]} />
+                <Bar dataKey="score" fill={isDark ? '#8B6EFF' : '#6344F5'} radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -177,7 +177,7 @@ export default function AnalyticsPage() {
 
         <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
           <div className="flex items-center gap-2 mb-4">
-            <TrendingUp className="w-5 h-5 text-[#8B4F67] dark:text-[#D6BCCF]" />
+            <TrendingUp className="w-5 h-5 text-[var(--cv-accent)]" />
             <h3 className="font-bold text-[var(--cv-ink)]">Interview &amp; DSA Progress Over Time</h3>
           </div>
           {trends.interview_trend?.length > 0 || trends.coding_trend?.length > 0 ? (
@@ -190,22 +190,22 @@ export default function AnalyticsPage() {
                       : trends.coding_trend
                   }
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(214,188,207,0.16)' : 'rgba(139,79,103,0.16)'} />
-                  <XAxis dataKey="attempt" tick={{ fontSize: 11, fill: isDark ? '#D6BCCF' : '#6E526B' }} />
-                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: isDark ? '#D6BCCF' : '#6E526B' }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={isDark ? 'rgba(196,181,253,0.14)' : 'rgba(99,68,245,0.10)'} />
+                  <XAxis dataKey="attempt" tick={{ fontSize: 11, fill: isDark ? '#B6B1D4' : '#5F5D75' }} />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: isDark ? '#B6B1D4' : '#5F5D75' }} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: isDark ? '#270733' : '#FAF5F8',
-                      borderColor: isDark ? 'rgba(214,188,207,0.28)' : 'rgba(139,79,103,0.25)',
-                      borderRadius: '12px',
-                      color: isDark ? '#F2EAEF' : '#3A004D',
+                      backgroundColor: isDark ? 'rgba(22,19,44,0.96)' : 'rgba(255,255,255,0.96)',
+                      borderColor: isDark ? 'rgba(196,181,253,0.24)' : 'rgba(99,68,245,0.18)',
+                      borderRadius: '16px',
+                      color: isDark ? '#F5F3FF' : '#17152B',
                     }}
                   />
                   {trends.interview_trend.length > 0 && (
-                    <Line type="monotone" dataKey="score" name="Interview Score" stroke={isDark ? '#F2EAEF' : '#3A004D'} strokeWidth={2.5} />
+                    <Line type="monotone" dataKey="score" name="Interview Score" stroke={isDark ? '#8B6EFF' : '#6344F5'} strokeWidth={2.5} />
                   )}
                   {trends.coding_trend.length > 0 && (
-                    <Line type="monotone" dataKey="pass_rate" name="DSA Pass %" stroke="#9E7398" strokeWidth={2.5} />
+                    <Line type="monotone" dataKey="pass_rate" name="DSA Pass %" stroke="#14B8A6" strokeWidth={2.5} />
                   )}
                 </LineChart>
               </ResponsiveContainer>

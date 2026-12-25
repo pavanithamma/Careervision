@@ -163,12 +163,12 @@ export default function ProctoringPage({ data, onLaunchExam }) {
             />
             {!cameraReady && (
               <div className="text-[var(--cv-muted)] text-xs flex flex-col items-center gap-2 font-medium">
-                <Camera className="w-6 h-6 text-[#8B4F67] dark:text-[#D6BCCF]" />
+                <Camera className="w-6 h-6 text-[var(--cv-accent)]" />
                 <span>Click &ldquo;Test Camera&rdquo; below before launching the exam</span>
               </div>
             )}
             {cameraReady && (
-              <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-[#8B4F67] text-[#F2EAEF] text-[11px] font-semibold inline-flex items-center gap-1">
+              <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-gradient-to-r from-[#6344F5] to-[#8B5CF6] text-white text-[11px] font-semibold inline-flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Camera Ready
               </span>
             )}

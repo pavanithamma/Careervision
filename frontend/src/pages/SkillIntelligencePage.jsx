@@ -111,7 +111,7 @@ export default function SkillIntelligencePage({ data, onRefresh, onNavigate }) {
             <button
               type="button"
               onClick={() => onNavigate('learning')}
-              className="px-3.5 py-2 rounded-xl bg-[#8B4F67] text-[#F2EAEF] hover:bg-[#3A004D] dark:hover:bg-[#9E7398] text-xs font-semibold transition"
+              className="px-4 py-2 rounded-full bg-gradient-to-r from-[#6344F5] to-[#8B5CF6] text-white hover:brightness-105 text-xs font-semibold transition shadow-sm"
             >
               Open 4-Week Roadmap →
             </button>

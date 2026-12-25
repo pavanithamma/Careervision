@@ -33,6 +33,7 @@ async function request(path, options = {}) {
 }
 
 export const api = {
+  getHealth: () => request('/health'),
   getAdminStatus: () => request('/auth/admin/status'),
   getOauthProviders: () => request('/auth/oauth/providers'),
   startOauth: (provider) => request(`/auth/oauth/${encodeURIComponent(provider)}/start`),

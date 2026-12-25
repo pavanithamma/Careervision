@@ -157,7 +157,7 @@ export default function CareerIntelligencePage({ data, onRefresh, initialTab = '
               onDrop={handleDrop}
               className={`flex flex-col items-center justify-center border-2 border-dashed rounded-2xl p-9 cursor-pointer transition ${
                 dragActive
-                  ? 'border-[#8B4F67] bg-[var(--cv-soft)]'
+                  ? 'border-[var(--cv-accent)] bg-[var(--cv-soft)]'
                   : 'border-[var(--cv-border)] bg-[var(--cv-subtle)] hover:bg-[var(--cv-soft)]'
               }`}
             >
@@ -172,12 +172,12 @@ export default function CareerIntelligencePage({ data, onRefresh, initialTab = '
               </span>
               {uploading && (
                 <div className="mt-4 w-56 h-2 rounded-full bg-[var(--cv-soft)] overflow-hidden">
-                  <div className="h-full w-2/3 rounded-full bg-[#8B4F67] animate-pulse" />
+                  <div className="h-full w-2/3 rounded-full bg-[var(--cv-accent)] animate-pulse" />
                 </div>
               )}
               <input type="file" accept=".pdf,.docx" onChange={handleFileUpload} className="hidden" disabled={uploading} />
             </label>
-            {uploadError && <p className="mt-3 text-sm text-[#8B4F67] dark:text-[#D6BCCF] font-medium">{uploadError}</p>}
+            {uploadError && <p className="mt-3 text-sm text-rose-700 font-medium">{uploadError}</p>}
             {uploadSuccess && <p className="mt-3 text-sm text-[var(--cv-ink)] font-medium">{uploadSuccess}</p>}
           </div>
 
@@ -192,7 +192,7 @@ export default function CareerIntelligencePage({ data, onRefresh, initialTab = '
                     </div>
                     <div className="text-4xl font-bold text-[var(--cv-ink)] mt-2">{resumeScore}/100</div>
                     <div className="mt-2 h-2 w-full rounded-full bg-[var(--cv-subtle)] overflow-hidden">
-                      <div className="h-full rounded-full bg-gradient-to-r from-[#8B4F67] to-[#9E7398]" style={{ width: `${resumeScore}%` }} />
+                      <div className="h-full rounded-full bg-gradient-to-r from-[#6344F5] to-[#8B5CF6]" style={{ width: `${resumeScore}%` }} />
                     </div>
                   </div>
                   <div className="text-xs text-[var(--cv-muted)] pt-2 border-t border-[var(--cv-border)]">
@@ -207,7 +207,7 @@ export default function CareerIntelligencePage({ data, onRefresh, initialTab = '
                   {target_gap?.missing_core?.length || target_gap?.missing_secondary?.length ? (
                     <div className="flex flex-wrap gap-1.5">
                       {(target_gap.missing_core || []).map((sk) => (
-                        <span key={sk} className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#8B4F67] text-[#F2EAEF]">
+                        <span key={sk} className="px-2.5 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-[#6344F5] to-[#8B5CF6] text-white">
                           {sk} (Core)
                         </span>
                       ))}
@@ -312,12 +312,12 @@ export default function CareerIntelligencePage({ data, onRefresh, initialTab = '
                     max="5"
                     value={riasecAnswers[q.id] || 3}
                     onChange={(e) => setRiasecAnswers({ ...riasecAnswers, [q.id]: Number(e.target.value) })}
-                    className="w-full accent-[#8B4F67]"
+                    className="w-full accent-[#6344F5]"
                   />
                 </div>
               ))}
             </div>
-            <button type="submit" className="px-5 py-2.5 rounded-xl bg-[#8B4F67] text-[#F2EAEF] text-sm font-semibold hover:bg-[#3A004D] dark:hover:bg-[#9E7398] transition">
+            <button type="submit" className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#6344F5] to-[#8B5CF6] text-white text-sm font-semibold hover:brightness-105 transition shadow-sm">
               Compute CS Work-Style Profile
             </button>
           </form>
@@ -332,16 +332,16 @@ export default function CareerIntelligencePage({ data, onRefresh, initialTab = '
                 <div className="h-72">
                   <ResponsiveContainer width="100%" height="100%">
                     <RadarChart data={radarData}>
-                      <PolarGrid stroke={isDark ? 'rgba(214,188,207,0.18)' : 'rgba(139,79,103,0.18)'} />
-                      <PolarAngleAxis dataKey="dimension" tick={{ fontSize: 11, fill: isDark ? '#F2EAEF' : '#3A004D' }} />
-                      <PolarRadiusAxis domain={[0, 100]} tick={{ fontSize: 10, fill: isDark ? '#D6BCCF' : '#6E526B' }} />
-                      <Radar dataKey="score" stroke={isDark ? '#D6BCCF' : '#8B4F67'} fill={isDark ? '#9E7398' : '#8B4F67'} fillOpacity={0.35} />
+                      <PolarGrid stroke={isDark ? 'rgba(196,181,253,0.16)' : 'rgba(99,68,245,0.14)'} />
+                      <PolarAngleAxis dataKey="dimension" tick={{ fontSize: 11, fill: isDark ? '#F5F3FF' : '#17152B' }} />
+                      <PolarRadiusAxis domain={[0, 100]} tick={{ fontSize: 10, fill: isDark ? '#B6B1D4' : '#5F5D75' }} />
+                      <Radar dataKey="score" stroke={isDark ? '#8B6EFF' : '#6344F5'} fill={isDark ? '#8B6EFF' : '#6344F5'} fillOpacity={0.32} />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: isDark ? '#270733' : '#FAF5F8',
-                          borderColor: isDark ? 'rgba(214,188,207,0.28)' : 'rgba(139,79,103,0.25)',
-                          borderRadius: '12px',
-                          color: isDark ? '#F2EAEF' : '#3A004D',
+                          backgroundColor: isDark ? 'rgba(22,19,44,0.96)' : 'rgba(255,255,255,0.96)',
+                          borderColor: isDark ? 'rgba(196,181,253,0.24)' : 'rgba(99,68,245,0.18)',
+                          borderRadius: '16px',
+                          color: isDark ? '#F5F3FF' : '#17152B',
                         }}
                       />
                     </RadarChart>
@@ -401,7 +401,7 @@ export default function CareerIntelligencePage({ data, onRefresh, initialTab = '
                         </div>
                         <div className="h-2 rounded-full bg-[var(--cv-soft)] overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-[#8B4F67] to-[#9E7398]"
+                            className="h-full rounded-full bg-gradient-to-r from-[#6344F5] to-[#8B5CF6]"
                             style={{ width: `${Math.min(100, (fc.contribution / fc.max) * 100)}%` }}
                           />
                         </div>
@@ -470,7 +470,7 @@ export default function CareerIntelligencePage({ data, onRefresh, initialTab = '
                 );
               })}
             </div>
-            <button onClick={handleCompare} className="px-4 py-2 rounded-xl bg-[#8B4F67] hover:bg-[#3A004D] dark:hover:bg-[#9E7398] text-[#F2EAEF] text-xs font-semibold transition">
+            <button onClick={handleCompare} className="px-4 py-2 rounded-full bg-gradient-to-r from-[#6344F5] to-[#8B5CF6] hover:brightness-105 text-white text-xs font-semibold transition shadow-sm">
               Compare Selected Roles (up to 3)
             </button>
 

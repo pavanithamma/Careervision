@@ -1,20 +1,19 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowRight,
-  CheckCircle2,
+  BarChart3,
+  Bot,
+  FileText,
   GraduationCap,
   KeyRound,
   Lock,
   Mail,
-  Moon,
   Shield,
   Sparkles,
-  Sun,
   User,
 } from 'lucide-react';
 import { api, setStoredToken } from '../api';
-import { BrandMark } from '../components/ui/GlassUI';
-import { useTheme } from '../context/ThemeContext';
+import { BrandMark, ThemePillToggle } from '../components/ui/GlassUI';
 
 function GoogleLogo() {
   return (
@@ -43,8 +42,30 @@ function LinkedInLogo() {
   );
 }
 
+const FEATURE_CARDS = [
+  {
+    title: 'Resume Analysis',
+    desc: 'Score completeness, surface missing skills and get line-level fixes.',
+    icon: FileText,
+  },
+  {
+    title: 'AI Interview',
+    desc: 'Practice by voice or text with rubric feedback after every answer.',
+    icon: Bot,
+  },
+  {
+    title: 'Learning & Skills',
+    desc: 'Verify what you know and follow a roadmap to close the gaps.',
+    icon: GraduationCap,
+  },
+  {
+    title: 'Performance Analytics',
+    desc: 'Six separate competency scores, tracked across every session.',
+    icon: BarChart3,
+  },
+];
+
 export default function AuthPage({ onAuthenticated, initialError = '' }) {
-  const { isDark, toggleTheme } = useTheme();
   const [portal, setPortal] = useState('student'); // 'student' | 'admin'
   const [mode, setMode] = useState('login'); // 'login' | 'register' | 'verify' | 'forgot' | 'otp'
   const [hasAdmin, setHasAdmin] = useState(true);
@@ -157,158 +178,363 @@ export default function AuthPage({ onAuthenticated, initialError = '' }) {
     }
   };
 
+  const studentTabs = [
+    { id: 'login', label: 'Sign In' },
+    { id: 'register', label: 'Create Account' },
+    ...(oauthStatus.email_otp ? [{ id: 'otp', label: 'Email Code' }] : []),
+  ];
+
+  const anyOauthConfigured = oauthStatus.google || oauthStatus.github || oauthStatus.linkedin;
+
   return (
-    <div className="min-h-screen cv-mesh-bg cv-app-shell flex flex-col lg:flex-row relative overflow-hidden">
-      {/* Top-right Matte Light/Dark Switcher */}
-      <button
-        type="button"
-        onClick={toggleTheme}
-        className="fixed top-4 right-4 z-30 glass-card px-3.5 py-2 rounded-full text-xs font-semibold text-[var(--cv-ink)] inline-flex items-center gap-2 hover:scale-105 transition"
-      >
-        {isDark ? (
-          <>
-            <Sun className="w-4 h-4 text-[#D6BCCF]" />
-            <span>Light Mode</span>
-          </>
-        ) : (
-          <>
-            <Moon className="w-4 h-4 text-[#3A004D]" />
-            <span>Dark Mode</span>
-          </>
-        )}
-      </button>
+    <div className="min-h-screen cv-mesh-bg cv-app-shell flex items-center justify-center px-4 py-10 sm:px-8 lg:px-14 relative overflow-hidden">
+      {/* Top-right Light/Dark Glass Pill Toggle */}
+      <ThemePillToggle className="fixed top-5 right-6 z-30" />
 
-      {/* Subtle Matte Velvet Ambient Orbs */}
-      <div className="pointer-events-none fixed -top-24 -left-24 h-80 w-80 rounded-full bg-[#D6BCCF]/45 dark:bg-[#3A004D]/55 blur-3xl" />
-      <div className="pointer-events-none fixed -bottom-24 -right-24 h-80 w-80 rounded-full bg-[#9E7398]/25 dark:bg-[#8B4F67]/25 blur-3xl" />
+      {/* Animated Drifting Pastel Orbs */}
+      <div className="pointer-events-none fixed -top-24 -left-24 h-96 w-96 rounded-full bg-[#B4B2FF]/45 dark:bg-[#6344F5]/30 blur-3xl cv-orb-drift" />
+      <div className="pointer-events-none fixed -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#A5EBF2]/45 dark:bg-[#2DA5C2]/22 blur-3xl cv-orb-drift" />
 
-      {/* Left Matte Velvet Glass Showcase */}
-      <div className="lg:w-1/2 p-8 lg:p-14 flex items-center justify-center relative">
-        <div className="w-full max-w-xl rounded-3xl bg-gradient-to-br from-[#3A004D]/92 via-[#5C2957]/88 to-[#8B4F67]/88 backdrop-blur-2xl border border-[#D6BCCF]/25 text-[#F2EAEF] p-8 lg:p-10 shadow-xl space-y-6">
-          <div className="flex items-center gap-3">
-            <BrandMark size={40} />
-            <div>
-              <div className="text-sm font-bold text-[#F2EAEF]">CareerVision</div>
-              <div className="text-xs font-medium text-[#D6BCCF]">AI Career Development</div>
+      <div className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center relative z-10">
+        {/* Left Frosted Glass Showcase Card */}
+        <div className="lg:col-span-7 glass-card !rounded-[30px] p-7 sm:p-10 space-y-7 cv-stagger-1">
+          {/* Header Row: Brand */}
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <BrandMark size={40} />
+              <div>
+                <div className="text-base font-bold tracking-tight text-[var(--cv-ink)]">
+                  Career<span className="text-[var(--cv-accent)]">Vision</span>
+                </div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--cv-muted)]">
+                  Career Intelligence
+                </div>
+              </div>
             </div>
           </div>
 
+          {/* Tag Badge */}
           <div>
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-[#F2EAEF] leading-snug">
-              Evidence-Based Career Guidance &amp; Technical Preparation
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--cv-input-bg)] border border-[var(--cv-border)] text-xs font-semibold text-[var(--cv-ink)] shadow-2xs">
+              <Sparkles className="w-3.5 h-3.5 text-[var(--cv-accent)]" />
+              AI Career Intelligence &amp; Technical Readiness
+            </span>
+          </div>
+
+          {/* Editorial Headline + Subtitle */}
+          <div className="space-y-3">
+            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-[var(--cv-ink)] leading-[1.08]">
+              See where your career is headed,{' '}
+              <span className="font-serif-display italic font-normal text-[var(--cv-accent)] text-[1.08em]">
+                clearly.
+              </span>
             </h1>
-            <p className="text-[#D6BCCF] mt-3 text-sm leading-relaxed">
-              Analyze your resume, identify skill gaps, practice adaptive AI interviews, and build structured learning roadmaps in a clean matte glassmorphic studio.
+            <p className="text-sm sm:text-base text-[var(--cv-muted)] max-w-xl leading-relaxed">
+              One workspace to analyze your resume, rehearse interviews, prove your skills and measure how ready you are.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            {[
-              { title: 'Resume Analysis', desc: 'Skill extraction & role alignment' },
-              { title: 'AI Interview', desc: 'Voice & text adaptive feedback' },
-              { title: 'Learning & Skills', desc: 'Verification quizzes & 4-week plans' },
-              { title: 'Performance Analytics', desc: 'Trends & PDF readiness reports' },
-            ].map((card) => (
-              <div key={card.title} className="p-3.5 rounded-xl bg-white/10 border border-[#D6BCCF]/20 backdrop-blur-md">
-                <div className="font-semibold text-[#F2EAEF] flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#D6BCCF] shrink-0" />
-                  {card.title}
+          {/* 2x2 Feature Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+            {FEATURE_CARDS.map((card) => {
+              const Icon = card.icon;
+              return (
+                <div
+                  key={card.title}
+                  className="p-4 rounded-2xl bg-[var(--cv-subtle)] border border-[var(--cv-border)] backdrop-blur-lg hover:-translate-y-0.5 hover:border-[var(--cv-accent)]/35 transition-all duration-200 shadow-2xs"
+                >
+                  <div className="h-9 w-9 rounded-xl bg-[var(--cv-soft)] text-[var(--cv-accent)] flex items-center justify-center mb-3">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <div className="text-sm font-bold text-[var(--cv-ink)]">{card.title}</div>
+                  <p className="text-xs text-[var(--cv-muted)] mt-1 leading-relaxed">{card.desc}</p>
                 </div>
-                <div className="text-[#F2EAEF]/75 mt-1">{card.desc}</div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
-      </div>
 
-      {/* Right Matte Frosted Glass Auth Card */}
-      <div className="lg:w-1/2 flex items-center justify-center p-6 sm:p-12">
-        <div className="w-full max-w-md glass-card p-7 sm:p-8 space-y-5 cv-page-enter">
-          {/* Student vs Admin Portal Switcher */}
-          <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[var(--cv-subtle)] border border-[var(--cv-border)]">
-            <button
-              type="button"
-              onClick={() => switchPortal('student')}
-              className={`py-2 px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition ${
-                portal === 'student'
-                  ? 'bg-[#8B4F67] text-[#F2EAEF]'
-                  : 'text-[var(--cv-muted)] hover:text-[var(--cv-ink)]'
-              }`}
-            >
-              <GraduationCap className="w-3.5 h-3.5" /> Student Portal
-            </button>
-            <button
-              type="button"
-              onClick={() => switchPortal('admin')}
-              className={`py-2 px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition ${
-                portal === 'admin'
-                  ? 'bg-[#3A004D] text-[#F2EAEF]'
-                  : 'text-[var(--cv-muted)] hover:text-[var(--cv-ink)]'
-              }`}
-            >
-              <Shield className="w-3.5 h-3.5" /> Admin Portal
-            </button>
-          </div>
-
-          {portal === 'student' && (mode === 'login' || mode === 'register' || mode === 'otp') && (
-            <div className={`grid ${oauthStatus.email_otp ? 'grid-cols-3' : 'grid-cols-2'} bg-slate-100/80 p-1 rounded-xl gap-1`}>
-              {[
-                { id: 'login', label: 'Sign In' },
-                { id: 'register', label: 'Create Account' },
-                ...(oauthStatus.email_otp ? [{ id: 'otp', label: 'Email Code' }] : []),
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    setMode(tab.id);
-                    setError('');
-                    setOtpRequested(false);
-                  }}
-                  className={`py-1.5 rounded-lg text-xs font-bold transition ${
-                    mode === tab.id ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+        {/* Right Frosted Glass Auth Card */}
+        <div className="lg:col-span-5 flex justify-center cv-stagger-2">
+          <div className="w-full max-w-md glass-card !rounded-[30px] p-7 sm:p-8 space-y-5">
+            {/* Student vs Admin Portal Pill Switcher */}
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-full bg-[var(--cv-soft)] border border-[var(--cv-border)]">
+              <button
+                type="button"
+                onClick={() => switchPortal('student')}
+                className={`py-2 px-3 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all duration-200 ${
+                  portal === 'student'
+                    ? 'bg-gradient-to-r from-[#6344F5] to-[#8B5CF6] text-white shadow-sm'
+                    : 'text-[var(--cv-muted)] hover:text-[var(--cv-ink)]'
+                }`}
+              >
+                <GraduationCap className="w-3.5 h-3.5" /> Student Portal
+              </button>
+              <button
+                type="button"
+                onClick={() => switchPortal('admin')}
+                className={`py-2 px-3 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all duration-200 ${
+                  portal === 'admin'
+                    ? 'bg-gradient-to-r from-[#6344F5] to-[#8B5CF6] text-white shadow-sm'
+                    : 'text-[var(--cv-muted)] hover:text-[var(--cv-ink)]'
+                }`}
+              >
+                <Shield className="w-3.5 h-3.5" /> Admin Portal
+              </button>
             </div>
-          )}
 
-          <div>
-            <h2 className="text-xl font-bold text-slate-900">
-              {portal === 'admin' && 'Administrator Sign In'}
-              {portal === 'student' && mode === 'login' && 'Student Sign In'}
-              {portal === 'student' && mode === 'register' && 'Create Student Account'}
-              {portal === 'student' && mode === 'otp' && 'Continue with Email Code'}
-              {mode === 'verify' && 'Verify your email'}
-              {mode === 'forgot' && 'Recover your password'}
-            </h2>
-            <p className="text-xs text-slate-500 mt-1">
-              {mode === 'verify'
-                ? 'Enter the 6-digit verification code to confirm your student account.'
-                : mode === 'forgot'
-                ? 'Request a 6-digit reset code and choose a new password.'
-                : mode === 'otp'
-                ? 'Passwordless sign-in or instant registration using a 6-digit one-time email code.'
-                : portal === 'admin'
-                ? 'Authorized administrator access only (Sign-In only).'
-                : oauthStatus.google || oauthStatus.github || oauthStatus.linkedin
-                ? 'Sign in with a connected account, Email Code, or student credentials.'
-                : 'Sign in with your student password, create a new account, or use Passwordless Email Code.'}
-            </p>
-          </div>
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight text-[var(--cv-ink)]">
+                {portal === 'admin' && 'Administrator sign in'}
+                {portal === 'student' && mode === 'login' && 'Welcome back'}
+                {portal === 'student' && mode === 'register' && 'Create your account'}
+                {portal === 'student' && mode === 'otp' && 'Continue with Email Code'}
+                {mode === 'verify' && 'Verify your email'}
+                {mode === 'forgot' && 'Recover your password'}
+              </h2>
+              <p className="text-xs text-[var(--cv-muted)] mt-1">
+                {mode === 'verify'
+                  ? 'Enter the 6-digit verification code to confirm your student account.'
+                  : mode === 'forgot'
+                  ? 'Request a 6-digit reset code and choose a new password.'
+                  : mode === 'otp'
+                  ? 'Passwordless sign-in or instant registration using a 6-digit email code.'
+                  : portal === 'admin'
+                  ? 'Authorized administrator access only (Sign-In only).'
+                  : 'Continue building your career readiness.'}
+              </p>
+            </div>
 
-          {/* Configured OAuth 2.0 Providers (Student Portal Only — only shown when configured in .env) */}
-          {portal === 'student' &&
-            (mode === 'login' || mode === 'register' || mode === 'otp') &&
-            [
-              { id: 'google', label: 'Google', icon: <GoogleLogo />, configured: oauthStatus.google },
-              { id: 'github', label: 'GitHub', icon: <GitHubLogo />, configured: oauthStatus.github },
-              { id: 'linkedin', label: 'LinkedIn', icon: <LinkedInLogo />, configured: oauthStatus.linkedin },
-            ].some((p) => p.configured) && (
-              <div className="space-y-2.5">
-                <div className="flex flex-wrap gap-2">
+            {/* Clean Underline Auth Tabs */}
+            {portal === 'student' && (mode === 'login' || mode === 'register' || mode === 'otp') && (
+              <div className="flex items-center gap-5 border-b border-[var(--cv-border)]">
+                {studentTabs.map((tab) => {
+                  const active = mode === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => {
+                        setMode(tab.id);
+                        setError('');
+                        setOtpRequested(false);
+                      }}
+                      className={`pb-2.5 text-xs font-bold border-b-2 -mb-px transition-all ${
+                        active
+                          ? 'border-[var(--cv-accent)] text-[var(--cv-ink)]'
+                          : 'border-transparent text-[var(--cv-muted)] hover:text-[var(--cv-ink)]'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {portal === 'admin' && !hasAdmin && (
+              <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-medium">
+                Configure <code className="font-mono">CAREERVISION_ADMIN_EMAIL</code> and{' '}
+                <code className="font-mono">CAREERVISION_ADMIN_PASSWORD</code> in <code className="font-mono">.env</code> and restart the server.
+              </div>
+            )}
+
+            {info && (
+              <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-700 font-medium">
+                {info}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-3.5">
+              {mode === 'register' && (
+                <>
+                  <div>
+                    <label className="block text-xs font-semibold text-[var(--cv-ink)] mb-1">Full Name</label>
+                    <div className="relative">
+                      <User className="w-4 h-4 text-[var(--cv-muted)] absolute left-3.5 top-2.5" />
+                      <input
+                        type="text"
+                        required
+                        value={form.full_name}
+                        onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+                        placeholder="Your full name"
+                        className="w-full rounded-full border pl-10 pr-4 py-2.5 text-sm"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-[var(--cv-ink)] mb-1">Degree</label>
+                      <input
+                        type="text"
+                        value={form.degree}
+                        onChange={(e) => setForm({ ...form, degree: e.target.value })}
+                        className="w-full rounded-full border px-3.5 py-2 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[var(--cv-ink)] mb-1">Grad Year</label>
+                      <input
+                        type="text"
+                        value={form.graduation_year}
+                        onChange={(e) => setForm({ ...form, graduation_year: e.target.value })}
+                        className="w-full rounded-full border px-3.5 py-2 text-xs"
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              <div>
+                <label className="block text-xs font-semibold text-[var(--cv-ink)] mb-1">Email address</label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-[var(--cv-muted)] absolute left-3.5 top-3" />
+                  <input
+                    type="email"
+                    required
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    placeholder="you@college.edu"
+                    className="w-full rounded-full border pl-10 pr-4 py-2.5 text-sm"
+                  />
+                </div>
+              </div>
+
+              {(mode === 'login' || mode === 'register') && (
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--cv-ink)] mb-1">Password</label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-[var(--cv-muted)] absolute left-3.5 top-3" />
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      value={form.password}
+                      onChange={(e) => setForm({ ...form, password: e.target.value })}
+                      placeholder="At least 6 characters"
+                      className="w-full rounded-full border pl-10 pr-4 py-2.5 text-sm"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {(mode === 'verify' || (mode === 'forgot' && resetRequested) || (mode === 'otp' && otpRequested)) && (
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--cv-ink)] mb-1">6-Digit Code</label>
+                  <div className="relative">
+                    <KeyRound className="w-4 h-4 text-[var(--cv-muted)] absolute left-3.5 top-3" />
+                    <input
+                      type="text"
+                      required
+                      value={code}
+                      onChange={(e) => setCode(e.target.value)}
+                      placeholder="123456"
+                      className="w-full rounded-full border pl-10 pr-4 py-2.5 text-sm"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {mode === 'forgot' && resetRequested && (
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--cv-ink)] mb-1">New Password</label>
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="Minimum 6 characters"
+                    className="w-full rounded-full border px-4 py-2.5 text-sm"
+                  />
+                </div>
+              )}
+
+              {mode === 'login' && portal === 'student' && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (oauthStatus.smtp_configured) {
+                        setMode('forgot');
+                        setResetRequested(false);
+                        setError('');
+                      } else {
+                        setInfo('Configure SMTP in .env or contact an administrator to reset your password.');
+                      }
+                    }}
+                    className="text-xs font-semibold text-[var(--cv-accent)] hover:underline"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+              )}
+
+              {error && (
+                <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-3 rounded-full bg-gradient-to-r from-[#6344F5] via-[#754DFB] to-[#8B5CF6] hover:brightness-105 hover:-translate-y-0.5 text-white text-sm font-semibold transition-all duration-200 inline-flex items-center justify-center gap-2 shadow-[0_12px_26px_-10px_rgba(99,68,245,0.65)] disabled:opacity-60"
+              >
+                <span>
+                  {loading
+                    ? 'Please wait...'
+                    : mode === 'login'
+                    ? portal === 'admin'
+                      ? 'Sign in to Admin Console'
+                      : 'Sign in'
+                    : mode === 'register'
+                    ? 'Create Student Account'
+                    : mode === 'otp'
+                    ? otpRequested
+                      ? 'Verify Code & Sign In'
+                      : 'Send 6-Digit Sign-In Code'
+                    : mode === 'verify'
+                    ? 'Verify & Continue'
+                    : resetRequested
+                    ? 'Reset Password'
+                    : 'Send Recovery Code'}
+                </span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+
+              {(mode === 'verify' || mode === 'forgot') && (
+                <div className="flex items-center justify-between text-xs pt-1">
+                  {mode === 'verify' && (
+                    <button type="button" onClick={onAuthenticated} className="text-[var(--cv-muted)] hover:underline">
+                      Verify later →
+                    </button>
+                  )}
+                  {mode === 'forgot' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode('login');
+                        setError('');
+                      }}
+                      className="text-[var(--cv-ink)] font-semibold hover:underline"
+                    >
+                      ← Back to Sign In
+                    </button>
+                  )}
+                </div>
+              )}
+            </form>
+
+            {/* OAuth Continue With Row */}
+            {portal === 'student' && (mode === 'login' || mode === 'register' || mode === 'otp') && anyOauthConfigured && (
+              <div className="space-y-3 pt-1">
+                <div className="relative flex items-center">
+                  <div className="flex-grow border-t border-[var(--cv-border)]" />
+                  <span className="shrink mx-3 text-[11px] font-medium text-[var(--cv-muted)]">or continue with</span>
+                  <div className="flex-grow border-t border-[var(--cv-border)]" />
+                </div>
+                <div className="grid grid-cols-3 gap-2">
                   {[
                     { id: 'google', label: 'Google', icon: <GoogleLogo />, configured: oauthStatus.google },
                     { id: 'github', label: 'GitHub', icon: <GitHubLogo />, configured: oauthStatus.github },
@@ -321,207 +547,16 @@ export default function AuthPage({ onAuthenticated, initialError = '' }) {
                         type="button"
                         disabled={loading}
                         onClick={() => handleOauthStart(prov.id)}
-                        className="flex-1 min-w-[100px] py-2 px-3 rounded-xl border border-slate-200 bg-white/75 hover:bg-white text-xs font-semibold text-slate-800 inline-flex items-center justify-center gap-1.5 transition shadow-2xs"
+                        className="py-2 px-3 rounded-full border border-[var(--cv-border)] bg-[var(--cv-input-bg)] hover:bg-[var(--cv-soft)] text-xs font-semibold text-[var(--cv-ink)] inline-flex items-center justify-center gap-1.5 transition shadow-2xs"
                       >
                         {prov.icon}
                         <span>{prov.label}</span>
                       </button>
                     ))}
                 </div>
-                <div className="relative flex items-center py-0.5">
-                  <div className="flex-grow border-t border-slate-200" />
-                  <span className="shrink mx-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    or continue with email
-                  </span>
-                  <div className="flex-grow border-t border-slate-200" />
-                </div>
               </div>
             )}
-
-          {portal === 'admin' && !hasAdmin && (
-            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-medium">
-              Configure <code className="font-mono">CAREERVISION_ADMIN_EMAIL</code> and{' '}
-              <code className="font-mono">CAREERVISION_ADMIN_PASSWORD</code> in <code className="font-mono">.env</code> and restart the server.
-            </div>
-          )}
-
-          {info && (
-            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-700 font-medium">
-              {info}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-3.5">
-            {mode === 'register' && (
-              <>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
-                  <div className="relative">
-                    <User className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                    <input
-                      type="text"
-                      required
-                      value={form.full_name}
-                      onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-                      placeholder="Your full name"
-                      className="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2 text-sm"
-                    />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">Degree</label>
-                    <input
-                      type="text"
-                      value={form.degree}
-                      onChange={(e) => setForm({ ...form, degree: e.target.value })}
-                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">Grad Year</label>
-                    <input
-                      type="text"
-                      value={form.graduation_year}
-                      onChange={(e) => setForm({ ...form, graduation_year: e.target.value })}
-                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-                    />
-                  </div>
-                </div>
-              </>
-            )}
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Email Address</label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                <input
-                  type="email"
-                  required
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  placeholder="you@university.edu"
-                  className="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2 text-sm"
-                />
-              </div>
-            </div>
-
-            {(mode === 'login' || mode === 'register') && (
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Password</label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                  <input
-                    type="password"
-                    required
-                    minLength={6}
-                    value={form.password}
-                    onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    placeholder="Minimum 6 characters"
-                    className="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2 text-sm"
-                  />
-                </div>
-              </div>
-            )}
-
-            {(mode === 'verify' || (mode === 'forgot' && resetRequested) || (mode === 'otp' && otpRequested)) && (
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">6-Digit Code</label>
-                <div className="relative">
-                  <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                  <input
-                    type="text"
-                    required
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                    placeholder="123456"
-                    className="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2 text-sm"
-                  />
-                </div>
-              </div>
-            )}
-
-            {mode === 'forgot' && resetRequested && (
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">New Password</label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Minimum 6 characters"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-                />
-              </div>
-            )}
-
-            {error && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
-                {error}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-2.5 rounded-xl bg-[#8B4F67] hover:bg-[#3A004D] dark:hover:bg-[#9E7398] text-[#F2EAEF] text-sm font-semibold transition inline-flex items-center justify-center gap-2 shadow-sm disabled:opacity-60"
-            >
-              <span>
-                {loading
-                  ? 'Please wait...'
-                  : mode === 'login'
-                  ? portal === 'admin'
-                    ? 'Sign In to Admin Console'
-                    : 'Sign In'
-                  : mode === 'register'
-                  ? 'Create Student Account'
-                  : mode === 'otp'
-                  ? otpRequested
-                    ? 'Verify Code & Sign In'
-                    : 'Send 6-Digit Sign-In Code'
-                  : mode === 'verify'
-                  ? 'Verify & Continue'
-                  : resetRequested
-                  ? 'Reset Password'
-                  : 'Send Recovery Code'}
-              </span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-
-            <div className="flex items-center justify-between text-xs pt-1">
-              {mode === 'login' && portal === 'student' && oauthStatus.smtp_configured && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('forgot');
-                    setResetRequested(false);
-                    setError('');
-                  }}
-                  className="text-indigo-600 font-semibold hover:underline"
-                >
-                  Forgot password?
-                </button>
-              )}
-              {mode === 'verify' && (
-                <button type="button" onClick={onAuthenticated} className="text-slate-500 hover:underline">
-                  Verify later →
-                </button>
-              )}
-              {mode === 'forgot' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('login');
-                    setError('');
-                  }}
-                  className="text-slate-600 font-semibold hover:underline"
-                >
-                  ← Back to Sign In
-                </button>
-              )}
-            </div>
-          </form>
+          </div>
         </div>
       </div>
     </div>

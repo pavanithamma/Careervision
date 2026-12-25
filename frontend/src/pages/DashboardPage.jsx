@@ -67,28 +67,29 @@ export default function DashboardPage({ data, onNavigate }) {
     score: r.match_score,
   }));
 
-  const gridStroke = isDark ? 'rgba(214, 188, 207, 0.16)' : 'rgba(139, 79, 103, 0.16)';
-  const tickFill = isDark ? '#D6BCCF' : '#6E526B';
-  const yAxisFill = isDark ? '#F2EAEF' : '#3A004D';
-  const barFill = isDark ? '#D6BCCF' : '#8B4F67';
+  const gridStroke = isDark ? 'rgba(196, 181, 253, 0.14)' : 'rgba(99, 68, 245, 0.10)';
+  const tickFill = isDark ? '#B6B1D4' : '#5F5D75';
+  const yAxisFill = isDark ? '#F5F3FF' : '#17152B';
+  const barFill = isDark ? '#8B6EFF' : '#6344F5';
   const tooltipStyle = {
-    backgroundColor: isDark ? '#270733' : '#FAF5F8',
-    borderColor: isDark ? 'rgba(214, 188, 207, 0.25)' : 'rgba(139, 79, 103, 0.25)',
-    borderRadius: '12px',
-    color: isDark ? '#F2EAEF' : '#3A004D',
+    backgroundColor: isDark ? 'rgba(22, 19, 44, 0.96)' : 'rgba(255, 255, 255, 0.96)',
+    borderColor: isDark ? 'rgba(196, 181, 253, 0.24)' : 'rgba(99, 68, 245, 0.18)',
+    borderRadius: '16px',
+    color: isDark ? '#F5F3FF' : '#17152B',
+    boxShadow: '0 12px 28px -10px rgba(99, 68, 245, 0.22)',
   };
 
   return (
     <div className="space-y-6">
-      {/* Matte Plum Welcome Banner */}
-      <GlassCard className="p-6 sm:p-7">
+      {/* Iridescent Glass Welcome Banner */}
+      <GlassCard className="p-6 sm:p-7 cv-stagger-1">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div className="space-y-2 max-w-2xl">
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-[var(--cv-soft)] border border-[var(--cv-border)] text-[var(--cv-ink)] text-xs font-semibold">
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-[var(--cv-soft)] border border-[var(--cv-border)] text-[var(--cv-accent)] text-xs font-semibold">
               Student Career Development
             </span>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--cv-ink)]">
-              Welcome back, {profile?.full_name || 'Student'}
+              Welcome back, <span className="font-serif-display italic font-normal text-[var(--cv-accent)] text-[1.12em]">{profile?.full_name || 'Student'}</span>
             </h1>
             <p className="text-sm text-[var(--cv-muted)] leading-relaxed">
               Steady, evidence-based preparation builds lasting career readiness. Review your alignment for{' '}
@@ -108,11 +109,11 @@ export default function DashboardPage({ data, onNavigate }) {
           <GlassPanel className="p-5 min-w-[240px] space-y-2.5">
             <div className="flex items-center justify-between text-xs font-semibold text-[var(--cv-ink)]">
               <span>Career Development Progress</span>
-              <span className="text-[var(--cv-accent)] dark:text-[#D6BCCF]">{readinessScore}%</span>
+              <span className="text-[var(--cv-accent)] font-bold">{readinessScore}%</span>
             </div>
-            <div className="h-2.5 w-full rounded-full bg-[var(--cv-subtle)] overflow-hidden">
+            <div className="h-2.5 w-full rounded-full bg-[var(--cv-soft)] overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#8B4F67] to-[#9E7398] transition-all duration-500"
+                className="h-full rounded-full bg-gradient-to-r from-[#6344F5] to-[#8B5CF6] transition-all duration-700"
                 style={{ width: `${Math.min(100, readinessScore)}%` }}
               />
             </div>
@@ -126,7 +127,7 @@ export default function DashboardPage({ data, onNavigate }) {
       </GlassCard>
 
       {/* 4 Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 cv-stagger-2">
         <ProgressCard
           label="Career Readiness Score"
           value={totalSkills ? `${readinessScore}%` : '—'}
@@ -166,19 +167,19 @@ export default function DashboardPage({ data, onNavigate }) {
       </div>
 
       {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 cv-stagger-3">
         <GlassCard className="lg:col-span-7 p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-base font-bold text-[var(--cv-ink)] flex items-center gap-2">
-                <Briefcase className="w-4 h-4 text-[#8B4F67] dark:text-[#D6BCCF]" /> Career Progress Overview
+                <Briefcase className="w-4 h-4 text-[var(--cv-accent)]" /> Career Progress Overview
               </h3>
               <p className="text-xs text-[var(--cv-muted)] mt-0.5">Role compatibility across your top CS matches</p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('career')}
-              className="text-xs font-semibold text-[var(--cv-accent)] dark:text-[#D6BCCF] hover:text-[var(--cv-ink)] inline-flex items-center gap-1"
+              className="text-xs font-semibold text-[var(--cv-accent)] hover:opacity-80 inline-flex items-center gap-1"
             >
               Details <ArrowRight className="w-3.5 h-3.5" />
             </button>
@@ -210,14 +211,14 @@ export default function DashboardPage({ data, onNavigate }) {
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-base font-bold text-[var(--cv-ink)] flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-[#8B4F67] dark:text-[#D6BCCF]" /> Interview Performance
+                <TrendingUp className="w-4 h-4 text-[var(--cv-accent)]" /> Interview Performance
               </h3>
               <p className="text-xs text-[var(--cv-muted)] mt-0.5">Score progression across sessions</p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('analytics')}
-              className="text-xs font-semibold text-[var(--cv-accent)] dark:text-[#D6BCCF] hover:text-[var(--cv-ink)] inline-flex items-center gap-1"
+              className="text-xs font-semibold text-[var(--cv-accent)] hover:opacity-80 inline-flex items-center gap-1"
             >
               Analytics <ArrowRight className="w-3.5 h-3.5" />
             </button>
@@ -247,14 +248,14 @@ export default function DashboardPage({ data, onNavigate }) {
       </div>
 
       {/* Bottom Grid: Recommendations, Learning Goals & Recent Activities */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 cv-stagger-4">
         <div className="lg:col-span-6 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold text-[var(--cv-ink)]">Recommended Career Roles</h3>
             <button
               type="button"
               onClick={() => onNavigate('career')}
-              className="text-xs font-semibold text-[var(--cv-accent)] dark:text-[#D6BCCF] hover:text-[var(--cv-ink)]"
+              className="text-xs font-semibold text-[var(--cv-accent)] hover:opacity-80"
             >
               View All Roles →
             </button>
@@ -283,12 +284,12 @@ export default function DashboardPage({ data, onNavigate }) {
           <GlassCard className="p-6 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-[var(--cv-ink)] flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-[#8B4F67] dark:text-[#D6BCCF]" /> Upcoming Learning Goals
+                <BookOpen className="w-4 h-4 text-[var(--cv-accent)]" /> Upcoming Learning Goals
               </h3>
               <button
                 type="button"
                 onClick={() => onNavigate('skills')}
-                className="text-xs font-semibold text-[var(--cv-accent)] dark:text-[#D6BCCF] hover:text-[var(--cv-ink)]"
+                className="text-xs font-semibold text-[var(--cv-accent)] hover:opacity-80"
               >
                 Learning &amp; Skills →
               </button>
@@ -330,7 +331,7 @@ export default function DashboardPage({ data, onNavigate }) {
                       <span className="font-semibold text-[var(--cv-ink)]">{act.action}</span>
                       <span className="text-[var(--cv-muted)]"> — {act.details}</span>
                     </div>
-                    <span className="text-[#9E7398] shrink-0 font-medium">{act.created_at?.slice(11, 19)}</span>
+                    <span className="text-[var(--cv-accent)] shrink-0 font-medium">{act.created_at?.slice(11, 19)}</span>
                   </div>
                 ))
               ) : (

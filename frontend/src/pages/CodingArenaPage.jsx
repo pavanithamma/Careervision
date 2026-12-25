@@ -304,20 +304,20 @@ export default function CodingArenaPage({ onRefresh, assessmentMode = false, onS
             <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
               <div className="px-4 py-2.5 bg-[var(--cv-soft)] border-b border-[var(--cv-border)] text-[var(--cv-ink)] flex items-center justify-between text-xs">
                 <span className="inline-flex items-center gap-1.5 font-semibold">
-                  <Code2 className="w-4 h-4 text-[#8B4F67] dark:text-[#D6BCCF]" /> Monaco Editor ({language === 'python' ? 'Python 3' : 'Java'})
+                  <Code2 className="w-4 h-4 text-[var(--cv-accent)]" /> Monaco Editor ({language === 'python' ? 'Python 3' : 'Java'})
                 </span>
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleExecute('run')}
                     disabled={running}
-                    className="px-3 py-1.5 rounded-lg bg-[var(--cv-subtle)] hover:bg-[var(--cv-soft)] text-[var(--cv-ink)] border border-[var(--cv-border)] font-semibold inline-flex items-center gap-1"
+                    className="px-3 py-1.5 rounded-full bg-[var(--cv-subtle)] hover:bg-[var(--cv-soft)] text-[var(--cv-ink)] border border-[var(--cv-border)] font-semibold inline-flex items-center gap-1"
                   >
-                    <Play className="w-3.5 h-3.5 text-[#8B4F67] dark:text-[#D6BCCF]" /> Run Sample
+                    <Play className="w-3.5 h-3.5 text-[var(--cv-accent)]" /> Run Sample
                   </button>
                   <button
                     onClick={() => handleExecute('submit')}
                     disabled={running}
-                    className="px-3.5 py-1.5 rounded-lg bg-[#8B4F67] hover:bg-[#3A004D] dark:hover:bg-[#9E7398] text-[#F2EAEF] font-semibold inline-flex items-center gap-1"
+                    className="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#6344F5] to-[#8B5CF6] hover:brightness-105 text-white font-semibold inline-flex items-center gap-1 shadow-sm"
                   >
                     <Send className="w-3.5 h-3.5" /> {running ? 'Running...' : 'Submit All Tests'}
                   </button>

@@ -1,9 +1,10 @@
 {
   "metadata": {
-    "generated_at_epoch": 1797518386,
-    "total_elapsed_s": 37.41,
+    "generated_at_epoch": 1797949174,
+    "total_elapsed_s": 42.74,
     "llm_configured": true,
-    "groq_model": "openai/gpt-oss-20b"
+    "groq_model": "openai/gpt-oss-20b",
+    "sbert_installed": false
   },
   "experiment_a_career_recommendation": {
     "n_profiles": 24,
@@ -12,9 +13,9 @@
       "B1_WorkStyle_Interest_Only": {
         "all_24_profiles": {
           "precision_at_1": 0.9167,
-          "hit_at_3": 0.9583,
-          "mrr_at_5": 0.941,
-          "ndcg_at_5": 0.9306
+          "hit_at_3": 1.0,
+          "mrr_at_5": 0.9514,
+          "ndcg_at_5": 0.9375
         },
         "cold_start_6_profiles": {
           "precision_at_1": 1.0,
@@ -24,9 +25,9 @@
         },
         "evidence_disambig_4_profiles": {
           "precision_at_1": 0.5,
-          "hit_at_3": 0.75,
-          "mrr_at_5": 0.6458,
-          "ndcg_at_5": 0.8071
+          "hit_at_3": 1.0,
+          "mrr_at_5": 0.7083,
+          "ndcg_at_5": 0.8623
         }
       },
       "B2_Lexical_TFIDF_Only": {
@@ -89,18 +90,38 @@
           "ndcg_at_5": 0.8984
         }
       },
-      "CV_Full_EvidenceAware_WorkStyle": {
+      "B5_CV_Claimed_With_WorkStyle": {
         "all_24_profiles": {
-          "precision_at_1": 0.9583,
+          "precision_at_1": 0.9167,
           "hit_at_3": 1.0,
-          "mrr_at_5": 0.9792,
-          "ndcg_at_5": 0.9781
+          "mrr_at_5": 0.9583,
+          "ndcg_at_5": 0.9629
         },
         "cold_start_6_profiles": {
           "precision_at_1": 1.0,
           "hit_at_3": 1.0,
           "mrr_at_5": 1.0,
-          "ndcg_at_5": 0.9796
+          "ndcg_at_5": 0.9618
+        },
+        "evidence_disambig_4_profiles": {
+          "precision_at_1": 0.5,
+          "hit_at_3": 1.0,
+          "mrr_at_5": 0.75,
+          "ndcg_at_5": 0.8984
+        }
+      },
+      "CV_Full_EvidenceAware_WorkStyle": {
+        "all_24_profiles": {
+          "precision_at_1": 0.9583,
+          "hit_at_3": 1.0,
+          "mrr_at_5": 0.9792,
+          "ndcg_at_5": 0.9714
+        },
+        "cold_start_6_profiles": {
+          "precision_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "mrr_at_5": 1.0,
+          "ndcg_at_5": 0.9618
         },
         "evidence_disambig_4_profiles": {
           "precision_at_1": 0.75,
@@ -113,69 +134,72 @@
     "verification_score_sensitivity": {
       "n_verified_profiles": 18,
       "mean_score_claimed_no_workstyle": 65.44,
-      "mean_score_full_evidence_workstyle": 75.37,
-      "mean_delta_points": 9.93
+      "mean_score_claimed_with_workstyle": 74.53,
+      "mean_score_full_evidence_workstyle": 78.46,
+      "mean_delta_workstyle_points": 9.08,
+      "mean_delta_evidence_points": 3.93,
+      "mean_delta_points": 13.01
     }
   },
   "experiment_b_interview_calibration": {
-    "n_responses": 18,
+    "n_responses": 36,
     "evaluators": {
       "B1_Pure_TFIDF_Cosine": {
-        "mae": 21.69,
-        "rmse": 25.5,
-        "pearson_r": 0.8208,
-        "spearman_rho": 0.7001,
+        "mae": 22.58,
+        "rmse": 27.51,
+        "pearson_r": 0.782,
+        "spearman_rho": 0.6583,
         "tier_accuracy_pct": 55.6,
-        "mean_latency_ms": 4.62
+        "mean_latency_ms": 2.52
       },
       "B2_Concept_Keyword_Hit": {
-        "mae": 17.27,
-        "rmse": 20.0,
-        "pearson_r": 0.9183,
-        "spearman_rho": 0.9195,
-        "tier_accuracy_pct": 72.2,
-        "mean_latency_ms": 0.02
+        "mae": 17.35,
+        "rmse": 20.08,
+        "pearson_r": 0.9127,
+        "spearman_rho": 0.8446,
+        "tier_accuracy_pct": 69.4,
+        "mean_latency_ms": 0.01
       },
       "CV_Offline_Hybrid_Rubric": {
-        "mae": 8.99,
-        "rmse": 10.78,
-        "pearson_r": 0.9447,
-        "spearman_rho": 0.9183,
-        "tier_accuracy_pct": 88.9,
-        "mean_latency_ms": 3.67
+        "mae": 8.35,
+        "rmse": 9.96,
+        "pearson_r": 0.9435,
+        "spearman_rho": 0.9016,
+        "tier_accuracy_pct": 91.7,
+        "mean_latency_ms": 1.92
       },
       "CV_Live_Groq_LLM": {
-        "mae": 6.5,
-        "rmse": 8.26,
-        "pearson_r": 0.9665,
-        "spearman_rho": 0.926,
-        "tier_accuracy_pct": 88.9,
-        "mean_latency_ms": 1726.42,
+        "mae": 6.93,
+        "rmse": 8.89,
+        "pearson_r": 0.957,
+        "spearman_rho": 0.8789,
+        "tier_accuracy_pct": 91.7,
+        "mean_latency_ms": 886.81,
         "provider_sample": "LLM Evaluator (Groq openai/gpt-oss-20b)",
         "fallback_count": 0
       }
     },
     "tier_means": {
       "Weak": {
-        "human_target": 21.5,
-        "tfidf_baseline": 9.6,
-        "keyword_baseline": 5.5,
+        "human_target": 21.2,
+        "tfidf_baseline": 9.0,
+        "keyword_baseline": 5.4,
         "cv_offline_hybrid": 20.1,
-        "cv_live_llm": 17.0
+        "cv_live_llm": 18.8
       },
       "Moderate": {
-        "human_target": 61.7,
-        "tfidf_baseline": 50.2,
-        "keyword_baseline": 62.5,
-        "cv_offline_hybrid": 56.9,
-        "cv_live_llm": 72.5
+        "human_target": 61.6,
+        "tfidf_baseline": 51.4,
+        "keyword_baseline": 75.9,
+        "cv_offline_hybrid": 63.7,
+        "cv_live_llm": 73.0
       },
       "Strong": {
-        "human_target": 90.8,
-        "tfidf_baseline": 55.2,
-        "keyword_baseline": 100.0,
-        "cv_offline_hybrid": 80.9,
-        "cv_live_llm": 88.7
+        "human_target": 90.7,
+        "tfidf_baseline": 50.0,
+        "keyword_baseline": 97.4,
+        "cv_offline_hybrid": 80.2,
+        "cv_live_llm": 87.3
       }
     }
   },
@@ -462,28 +486,28 @@
         "concurrent_workers": 10,
         "total_requests": 60,
         "success_rate_pct": 100.0,
-        "throughput_rps": 263.3,
-        "p50_ms": 29.67,
-        "p95_ms": 67.75,
-        "p99_ms": 68.39
+        "throughput_rps": 291.7,
+        "p50_ms": 32.9,
+        "p95_ms": 40.93,
+        "p99_ms": 48.49
       },
       {
         "concurrent_workers": 25,
         "total_requests": 100,
         "success_rate_pct": 100.0,
-        "throughput_rps": 278.1,
-        "p50_ms": 86.08,
-        "p95_ms": 110.66,
-        "p99_ms": 119.0
+        "throughput_rps": 292.6,
+        "p50_ms": 79.7,
+        "p95_ms": 107.2,
+        "p99_ms": 111.37
       },
       {
         "concurrent_workers": 50,
         "total_requests": 150,
         "success_rate_pct": 100.0,
-        "throughput_rps": 266.9,
-        "p50_ms": 164.16,
-        "p95_ms": 244.63,
-        "p99_ms": 257.78
+        "throughput_rps": 284.3,
+        "p50_ms": 160.84,
+        "p95_ms": 193.82,
+        "p99_ms": 205.29
       }
     ]
   }

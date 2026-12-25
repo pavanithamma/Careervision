@@ -81,7 +81,7 @@ export default function ProfileSettingsPage({ data, onRefresh, onNavigate, mode 
     <div className="space-y-6">
       <GlassPanel className="p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#3A004D] to-[#8B4F67] text-[#F2EAEF] text-lg font-bold flex items-center justify-center shrink-0">
+          <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#6344F5] to-[#8B5CF6] text-white text-lg font-bold flex items-center justify-center shrink-0 shadow-sm">
             {initials}
           </div>
           <SectionHeader
@@ -98,11 +98,11 @@ export default function ProfileSettingsPage({ data, onRefresh, onNavigate, mode 
         <GlassCard className="px-5 py-3.5 min-w-[235px]">
           <div className="flex items-center justify-between text-xs font-semibold text-[var(--cv-ink)]">
             <span>Profile Completion</span>
-            <span className="font-bold text-[var(--cv-accent)] dark:text-[#D6BCCF]">{completionPct}%</span>
+            <span className="font-bold text-[var(--cv-accent)]">{completionPct}%</span>
           </div>
           <div className="mt-2 h-2 w-full rounded-full bg-[var(--cv-soft)] overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#8B4F67] to-[#9E7398] transition-all duration-500"
+              className="h-full rounded-full bg-gradient-to-r from-[#6344F5] to-[#8B5CF6] transition-all duration-700"
               style={{ width: `${completionPct}%` }}
             />
           </div>
@@ -117,14 +117,14 @@ export default function ProfileSettingsPage({ data, onRefresh, onNavigate, mode 
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold text-[var(--cv-ink)] flex items-center gap-2">
               {mode === 'settings' ? (
-                <SettingsIcon className="w-4 h-4 text-[#8B4F67] dark:text-[#D6BCCF]" />
+                <SettingsIcon className="w-4 h-4 text-[var(--cv-accent)]" />
               ) : (
-                <GraduationCap className="w-4 h-4 text-[#8B4F67] dark:text-[#D6BCCF]" />
+                <GraduationCap className="w-4 h-4 text-[var(--cv-accent)]" />
               )}
               Student Information &amp; Education
             </h3>
             {statusMsg && <span className="text-xs font-semibold text-[var(--cv-ink)]">{statusMsg}</span>}
-            {errorMsg && <span className="text-xs font-semibold text-[#8B4F67] dark:text-[#D6BCCF]">{errorMsg}</span>}
+            {errorMsg && <span className="text-xs font-semibold text-rose-700">{errorMsg}</span>}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -207,7 +207,7 @@ export default function ProfileSettingsPage({ data, onRefresh, onNavigate, mode 
                     onClick={() => toggleInterest(tag)}
                     className={`px-3 py-1 rounded-full text-xs font-semibold border transition ${
                       selected
-                        ? 'bg-[#8B4F67] text-[#F2EAEF] border-[#8B4F67]'
+                        ? 'bg-gradient-to-r from-[#6344F5] to-[#8B5CF6] text-white border-transparent shadow-xs'
                         : 'bg-[var(--cv-subtle)] text-[var(--cv-muted)] border-[var(--cv-border)] hover:bg-[var(--cv-soft)] hover:text-[var(--cv-ink)]'
                     }`}
                   >
@@ -231,7 +231,7 @@ export default function ProfileSettingsPage({ data, onRefresh, onNavigate, mode 
         <div className="lg:col-span-5 space-y-6">
           <GlassCard className="p-6 space-y-3">
             <h3 className="text-base font-bold text-[var(--cv-ink)] flex items-center gap-2">
-              <UserCheck className="w-4 h-4 text-[#8B4F67] dark:text-[#D6BCCF]" /> Onboarding &amp; Readiness Checklist
+              <UserCheck className="w-4 h-4 text-[var(--cv-accent)]" /> Onboarding &amp; Readiness Checklist
             </h3>
             <div className="space-y-2">
               {completionSteps.map((st) => (
@@ -244,13 +244,13 @@ export default function ProfileSettingsPage({ data, onRefresh, onNavigate, mode 
                   }`}
                 >
                   <span className="font-medium">{st.label}</span>
-                  <CheckCircle2 className={`w-4 h-4 shrink-0 ${st.done ? 'text-[#8B4F67] dark:text-[#D6BCCF]' : 'opacity-35'}`} />
+                  <CheckCircle2 className={`w-4 h-4 shrink-0 ${st.done ? 'text-[var(--cv-accent)]' : 'opacity-35'}`} />
                 </div>
               ))}
             </div>
             <div className="pt-2 border-t border-[var(--cv-border)] flex items-center justify-between text-xs text-[var(--cv-muted)]">
               <span className="inline-flex items-center gap-1.5 truncate">
-                <FileText className="w-3.5 h-3.5 text-[#8B4F67] dark:text-[#D6BCCF] shrink-0" />
+                <FileText className="w-3.5 h-3.5 text-[var(--cv-accent)] shrink-0" />
                 {latest_resume ? latest_resume.filename : 'No resume uploaded'}
               </span>
               <span className="px-2.5 py-0.5 rounded-full bg-[var(--cv-soft)] text-[var(--cv-ink)] font-semibold shrink-0">
@@ -262,12 +262,12 @@ export default function ProfileSettingsPage({ data, onRefresh, onNavigate, mode 
           <GlassCard className="p-6 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-[var(--cv-ink)] flex items-center gap-2">
-                <Award className="w-4 h-4 text-[#8B4F67] dark:text-[#D6BCCF]" /> Tracked Skills ({skill_ledger?.length || 0})
+                <Award className="w-4 h-4 text-[var(--cv-accent)]" /> Tracked Skills ({skill_ledger?.length || 0})
               </h3>
               <button
                 type="button"
                 onClick={() => onNavigate('skills')}
-                className="text-xs font-semibold text-[var(--cv-accent)] dark:text-[#D6BCCF] hover:text-[var(--cv-ink)] inline-flex items-center gap-1"
+                className="text-xs font-semibold text-[var(--cv-accent)] hover:opacity-80 inline-flex items-center gap-1"
               >
                 <Sparkles className="w-3.5 h-3.5" /> Verify Skills
               </button>
@@ -276,7 +276,7 @@ export default function ProfileSettingsPage({ data, onRefresh, onNavigate, mode 
               {demonstratedSkills.map((s) => (
                 <span
                   key={s.skill}
-                  className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#8B4F67] text-[#F2EAEF]"
+                  className="px-2.5 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-[#6344F5] to-[#8B5CF6] text-white"
                 >
                   {s.skill} ✓
                 </span>

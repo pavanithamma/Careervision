@@ -474,7 +474,7 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
   if (phase === 'loading') {
     return (
       <div className="min-h-screen cv-mesh-bg cv-app-shell text-[var(--cv-ink)] flex flex-col items-center justify-center gap-3">
-        <ShieldCheck className="w-10 h-10 text-[#8B4F67] dark:text-[#D6BCCF]" />
+        <ShieldCheck className="w-10 h-10 text-[var(--cv-accent)]" />
         <p className="text-sm font-semibold text-[var(--cv-muted)]">Initializing Fullscreen Proctored Exam Environment...</p>
       </div>
     );
@@ -622,7 +622,7 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
             <button
               type="button"
               onClick={handleEnterFullscreen}
-              className="w-full py-3 rounded-xl bg-[#8B4F67] hover:bg-[#3A004D] dark:hover:bg-[#9E7398] text-[#F2EAEF] text-sm font-semibold transition"
+              className="w-full py-3 rounded-full bg-gradient-to-r from-[#6344F5] to-[#8B5CF6] hover:brightness-105 text-white text-sm font-semibold transition shadow-sm"
             >
               Lock Screen &amp; Enter Fullscreen Exam
             </button>
@@ -633,8 +633,8 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
       {/* Top Proctored Exam Bar */}
       <header className="px-5 py-3 glass-navbar flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="h-8 w-8 rounded-xl bg-[#8B4F67] flex items-center justify-center">
-            <ShieldCheck className="w-4 h-4 text-[#F2EAEF]" />
+          <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-[#6344F5] to-[#8B5CF6] flex items-center justify-center">
+            <ShieldCheck className="w-4 h-4 text-white" />
           </div>
           <div>
             <div className="text-sm font-bold text-[var(--cv-ink)]">CareerVision Proctored Exam — {roleTitle}</div>
@@ -647,7 +647,7 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
           <button
             onClick={() => setActiveTab('qa')}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition ${
-              activeTab === 'qa' ? 'bg-[#8B4F67] text-[#F2EAEF]' : 'text-[var(--cv-muted)] hover:text-[var(--cv-ink)]'
+              activeTab === 'qa' ? 'bg-gradient-to-r from-[#6344F5] to-[#8B5CF6] text-white' : 'text-[var(--cv-muted)] hover:text-[var(--cv-ink)]'
             }`}
           >
             <Bot className="w-3.5 h-3.5" /> Part 1 · Technical Q&A
@@ -656,7 +656,7 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
             <button
               onClick={() => setActiveTab('dsa')}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition ${
-                activeTab === 'dsa' ? 'bg-[#8B4F67] text-[#F2EAEF]' : 'text-[var(--cv-muted)] hover:text-[var(--cv-ink)]'
+                activeTab === 'dsa' ? 'bg-gradient-to-r from-[#6344F5] to-[#8B5CF6] text-white' : 'text-[var(--cv-muted)] hover:text-[var(--cv-ink)]'
               }`}
             >
               <Code2 className="w-3.5 h-3.5" /> Part 2 · Live DSA Arena
@@ -677,7 +677,7 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
           <span
             className={`px-2.5 py-1.5 rounded-lg font-bold inline-flex items-center gap-1.5 border ${
               remainingSec <= 120
-                ? 'bg-[#8B4F67] text-[#F2EAEF] border-[#8B4F67]'
+                ? 'bg-rose-600 text-white border-rose-600'
                 : 'bg-[var(--cv-subtle)] text-[var(--cv-ink)] border-[var(--cv-border)]'
             }`}
           >
@@ -689,7 +689,7 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
           <button
             onClick={() => handleFinishExam('')}
             disabled={submittingQa}
-            className="px-4 py-1.5 rounded-lg bg-[#8B4F67] hover:bg-[#3A004D] dark:hover:bg-[#9E7398] text-[#F2EAEF] font-semibold inline-flex items-center gap-1.5 transition"
+            className="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#6344F5] to-[#8B5CF6] hover:brightness-105 text-white font-semibold inline-flex items-center gap-1.5 transition"
           >
             <Flag className="w-3.5 h-3.5" /> Submit &amp; Exit Exam
           </button>
@@ -697,13 +697,13 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
       </header>
 
       {error && (
-        <div className="mx-5 mt-3 p-3 rounded-xl bg-[var(--cv-soft)] border border-[#8B4F67] text-xs text-[var(--cv-ink)] flex items-center gap-2">
+        <div className="mx-5 mt-3 p-3 rounded-xl bg-[var(--cv-soft)] border border-[var(--cv-border)] text-xs text-[var(--cv-ink)] flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" /> {error}
         </div>
       )}
 
       {liveWarning && (
-        <div className="mx-5 mt-3 p-3 rounded-xl bg-[var(--cv-soft)] border border-[#8B4F67] text-xs text-[var(--cv-ink)] flex items-center justify-between gap-3">
+        <div className="mx-5 mt-3 p-3 rounded-xl bg-[var(--cv-soft)] border border-[var(--cv-border)] text-xs text-[var(--cv-ink)] flex items-center justify-between gap-3">
           <span className="flex items-center gap-2 font-semibold">
             <AlertTriangle className="w-4 h-4 shrink-0" /> {liveWarning}
           </span>
@@ -861,7 +861,7 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
                       <button
                         onClick={() => handleRunOrSubmitDsa('submit')}
                         disabled={runningCode}
-                        className="px-3 py-1 rounded bg-[#8B4F67] hover:bg-[#3A004D] dark:hover:bg-[#9E7398] text-[#F2EAEF] font-semibold"
+                        className="px-3 py-1 rounded-full bg-gradient-to-r from-[#6344F5] to-[#8B5CF6] hover:brightness-105 text-white font-semibold"
                       >
                         {runningCode ? 'Testing...' : 'Submit DSA'}
                       </button>
@@ -881,9 +881,9 @@ export default function LiveExamShell({ config, onExitExam, onRefresh }) {
                   <div className="p-3 rounded-xl bg-[var(--cv-subtle)] border border-[var(--cv-border)] text-xs space-y-1.5">
                     <div className="font-bold flex items-center gap-1.5 text-[var(--cv-ink)]">
                       {codeResult.status === 'Accepted' ? (
-                        <CheckCircle2 className="w-4 h-4 text-[#8B4F67] dark:text-[#D6BCCF]" />
+                        <CheckCircle2 className="w-4 h-4 text-emerald-700" />
                       ) : (
-                        <XCircle className="w-4 h-4 text-[#8B4F67] dark:text-[#D6BCCF]" />
+                        <XCircle className="w-4 h-4 text-rose-700" />
                       )}
                       <span>
                         {codeResult.status} ({codeResult.passed_count}/{codeResult.total_count} passed • {codeResult.runtime_ms} ms)

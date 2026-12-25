@@ -186,7 +186,7 @@ export default function CombinedInterviewPage({ data, onRefresh, onLaunchExam })
             <span className="text-xs font-semibold text-indigo-900">
               Stage 3 · Live DSA Coding Challenge (hints disabled in assessment mode). Submit a solution below, then finalize your report.
             </span>
-            <button onClick={finishCombined} className="px-4 py-2 rounded-xl bg-[#8B4F67] hover:bg-[#3A004D] dark:hover:bg-[#9E7398] text-[#F2EAEF] text-xs font-semibold transition">
+            <button onClick={finishCombined} className="px-4 py-2 rounded-full bg-gradient-to-r from-[#6344F5] to-[#8B5CF6] hover:brightness-105 text-white text-xs font-semibold transition shadow-sm">
               Finalize Combined Report
             </button>
           </div>

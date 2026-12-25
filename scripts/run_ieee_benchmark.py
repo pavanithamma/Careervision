@@ -11,6 +11,7 @@ engines and saves exact results to `docs/ieee_benchmark_results.json`:
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import math
 import os
@@ -104,6 +105,18 @@ def _compute_ranking_metrics(
 # ---------------------------------------------------------------------------
 # Experiment A: Career Recommendation Baselines & Evidence-Aware Ablation
 # ---------------------------------------------------------------------------
+def _cs_ws(r: float, i: float, a: float, s: float, e: float, c: float) -> Dict[str, float]:
+    """Map R/I/A/S/E/C scores to CareerVision's 6 CS Work-Style dimension names."""
+    return {
+        "Systems & Infra": r,
+        "AI & Data Research": i,
+        "UI & Product Craft": a,
+        "Team & Tech Sharing": s,
+        "Product & Architecture": e,
+        "Security & Reliability": c,
+    }
+
+
 def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
     """
     24 diverse CS student profiles spanning:
@@ -120,7 +133,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["Python", "Scikit-learn", "Machine Learning", "SQL", "Pandas", "Docker", "PyTorch"],
             "demonstrated": ["Python", "Scikit-learn", "Machine Learning"],
             "interests": ["Machine Learning", "Artificial Intelligence", "MLOps"],
-            "riasec": {"R": 72, "I": 85, "A": 40, "S": 45, "E": 55, "C": 68},
+            "riasec": _cs_ws(72, 85, 40, 45, 55, 68),
             "primary": "ml_engineer",
             "secondary": "data_scientist",
         },
@@ -130,7 +143,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["Python", "SQL", "Pandas", "NumPy", "Statistics", "Machine Learning", "Matplotlib"],
             "demonstrated": ["Python", "SQL", "Pandas", "Statistics"],
             "interests": ["Data Science", "Data Analytics", "Statistics"],
-            "riasec": {"R": 45, "I": 92, "A": 55, "S": 65, "E": 55, "C": 70},
+            "riasec": _cs_ws(45, 92, 55, 65, 55, 70),
             "primary": "data_scientist",
             "secondary": "ml_engineer",
         },
@@ -140,7 +153,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["SQL", "Excel", "Pandas", "Data Visualization", "Tableau", "Power BI", "Statistics"],
             "demonstrated": ["SQL", "Excel", "Data Visualization"],
             "interests": ["Data Analytics", "Business Intelligence", "Data Visualization"],
-            "riasec": {"R": 35, "I": 72, "A": 60, "S": 72, "E": 68, "C": 85},
+            "riasec": _cs_ws(35, 72, 60, 72, 68, 85),
             "primary": "data_analyst",
             "secondary": "data_scientist",
         },
@@ -150,7 +163,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["Python", "SQL", "REST API", "Git", "Data Structures", "Algorithms", "FastAPI", "PostgreSQL"],
             "demonstrated": ["Python", "SQL", "REST API", "Algorithms"],
             "interests": ["Backend Engineering", "Software Engineering", "System Design"],
-            "riasec": {"R": 75, "I": 72, "A": 42, "S": 48, "E": 55, "C": 78},
+            "riasec": _cs_ws(75, 72, 42, 48, 55, 78),
             "primary": "backend_developer",
             "secondary": "fullstack_developer",
         },
@@ -160,7 +173,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["JavaScript", "HTML", "CSS", "Python", "SQL", "REST API", "Git", "React", "Node.js"],
             "demonstrated": ["JavaScript", "React", "REST API"],
             "interests": ["Web Development", "Full Stack", "Software Engineering"],
-            "riasec": {"R": 55, "I": 64, "A": 76, "S": 62, "E": 68, "C": 62},
+            "riasec": _cs_ws(55, 64, 76, 62, 68, 62),
             "primary": "fullstack_developer",
             "secondary": "frontend_developer",
         },
@@ -170,7 +183,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["Python", "NLP", "Machine Learning", "PyTorch", "Deep Learning", "REST API", "RAG", "Hugging Face"],
             "demonstrated": ["NLP", "PyTorch", "RAG"],
             "interests": ["Artificial Intelligence", "NLP", "Generative AI"],
-            "riasec": {"R": 52, "I": 94, "A": 62, "S": 55, "E": 55, "C": 60},
+            "riasec": _cs_ws(52, 94, 62, 55, 55, 60),
             "primary": "ai_nlp_engineer",
             "secondary": "ml_engineer",
         },
@@ -180,7 +193,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["Linux", "Git", "Docker", "CI/CD", "AWS", "Python", "Kubernetes", "Terraform"],
             "demonstrated": ["Linux", "Docker", "CI/CD"],
             "interests": ["Cloud Computing", "DevOps", "Infrastructure"],
-            "riasec": {"R": 90, "I": 62, "A": 30, "S": 42, "E": 52, "C": 88},
+            "riasec": _cs_ws(90, 62, 30, 42, 52, 88),
             "primary": "cloud_devops_engineer",
             "secondary": "backend_developer",
         },
@@ -190,7 +203,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["Python", "SQL", "ETL", "Pandas", "Data Modeling", "Git", "Apache Spark", "Airflow"],
             "demonstrated": ["SQL", "ETL", "Data Modeling"],
             "interests": ["Data Engineering", "Data Analytics", "Cloud Computing"],
-            "riasec": {"R": 78, "I": 72, "A": 35, "S": 40, "E": 45, "C": 86},
+            "riasec": _cs_ws(78, 72, 35, 40, 45, 86),
             "primary": "data_engineer",
             "secondary": "data_scientist",
         },
@@ -200,7 +213,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["Networking", "Linux", "Cybersecurity", "Python", "Risk Assessment", "OWASP", "Wireshark"],
             "demonstrated": ["Networking", "Linux", "OWASP"],
             "interests": ["Cybersecurity", "Networking", "Linux"],
-            "riasec": {"R": 76, "I": 80, "A": 30, "S": 46, "E": 50, "C": 92},
+            "riasec": _cs_ws(76, 80, 30, 46, 50, 92),
             "primary": "cybersecurity_analyst",
             "secondary": "cloud_devops_engineer",
         },
@@ -210,7 +223,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["JavaScript", "HTML", "CSS", "React", "Git", "TypeScript", "Tailwind CSS", "Figma"],
             "demonstrated": ["JavaScript", "HTML", "CSS", "React"],
             "interests": ["Frontend", "Web Development", "UI/UX"],
-            "riasec": {"R": 35, "I": 54, "A": 95, "S": 66, "E": 65, "C": 55},
+            "riasec": _cs_ws(35, 54, 95, 66, 65, 55),
             "primary": "frontend_developer",
             "secondary": "fullstack_developer",
         },
@@ -221,7 +234,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["HTML", "CSS"],
             "demonstrated": [],
             "interests": ["Frontend", "UI/UX", "Web Development"],
-            "riasec": {"R": 30, "I": 52, "A": 94, "S": 68, "E": 62, "C": 50},
+            "riasec": _cs_ws(30, 52, 94, 68, 62, 50),
             "primary": "frontend_developer",
             "secondary": "fullstack_developer",
         },
@@ -231,7 +244,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["Linux"],
             "demonstrated": [],
             "interests": ["Cybersecurity", "Networking"],
-            "riasec": {"R": 75, "I": 80, "A": 25, "S": 42, "E": 48, "C": 94},
+            "riasec": _cs_ws(75, 80, 25, 42, 48, 94),
             "primary": "cybersecurity_analyst",
             "secondary": "cloud_devops_engineer",
         },
@@ -241,7 +254,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["Python"],
             "demonstrated": [],
             "interests": ["NLP", "Generative AI", "Artificial Intelligence"],
-            "riasec": {"R": 48, "I": 94, "A": 64, "S": 54, "E": 56, "C": 58},
+            "riasec": _cs_ws(48, 94, 64, 54, 56, 58),
             "primary": "ai_nlp_engineer",
             "secondary": "ml_engineer",
         },
@@ -251,7 +264,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["Excel"],
             "demonstrated": [],
             "interests": ["Business Intelligence", "Data Visualization", "Data Analytics"],
-            "riasec": {"R": 35, "I": 70, "A": 58, "S": 72, "E": 68, "C": 86},
+            "riasec": _cs_ws(35, 70, 58, 72, 68, 86),
             "primary": "data_analyst",
             "secondary": "data_scientist",
         },
@@ -261,7 +274,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["Git", "Linux"],
             "demonstrated": [],
             "interests": ["DevOps", "Cloud Computing", "Automation"],
-            "riasec": {"R": 90, "I": 60, "A": 28, "S": 40, "E": 50, "C": 88},
+            "riasec": _cs_ws(90, 60, 28, 40, 50, 88),
             "primary": "cloud_devops_engineer",
             "secondary": "backend_developer",
         },
@@ -271,7 +284,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["Python", "Data Structures"],
             "demonstrated": [],
             "interests": ["Backend Engineering", "System Design", "APIs"],
-            "riasec": {"R": 74, "I": 70, "A": 40, "S": 48, "E": 55, "C": 78},
+            "riasec": _cs_ws(74, 70, 40, 48, 55, 78),
             "primary": "backend_developer",
             "secondary": "fullstack_developer",
         },
@@ -282,7 +295,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["Python", "SQL", "Pandas", "Machine Learning", "Scikit-learn", "Statistics", "Tableau"],
             "demonstrated": ["SQL", "Statistics", "Pandas"],
             "interests": ["Data Science", "Machine Learning", "Data Analytics"],
-            "riasec": {"R": 48, "I": 90, "A": 52, "S": 66, "E": 56, "C": 72},
+            "riasec": _cs_ws(48, 90, 52, 66, 56, 72),
             "primary": "data_scientist",
             "secondary": "ml_engineer",
         },
@@ -292,7 +305,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["Python", "SQL", "ETL", "PostgreSQL", "Docker", "Git", "Pandas"],
             "demonstrated": ["ETL", "SQL", "PostgreSQL"],
             "interests": ["Data Engineering", "Backend Engineering"],
-            "riasec": {"R": 78, "I": 72, "A": 34, "S": 40, "E": 45, "C": 85},
+            "riasec": _cs_ws(78, 72, 34, 40, 45, 85),
             "primary": "data_engineer",
             "secondary": "backend_developer",
         },
@@ -302,7 +315,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["JavaScript", "HTML", "CSS", "React", "Python", "REST API", "Git", "SQL"],
             "demonstrated": ["Python", "REST API", "SQL", "JavaScript"],
             "interests": ["Full Stack", "Web Development", "Software Engineering"],
-            "riasec": {"R": 55, "I": 66, "A": 75, "S": 62, "E": 68, "C": 62},
+            "riasec": _cs_ws(55, 66, 75, 62, 68, 62),
             "primary": "fullstack_developer",
             "secondary": "backend_developer",
         },
@@ -312,7 +325,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["Python", "NLP", "PyTorch", "Machine Learning", "Scikit-learn", "Deep Learning", "Docker"],
             "demonstrated": ["NLP", "PyTorch", "Deep Learning"],
             "interests": ["NLP", "Artificial Intelligence", "Machine Learning"],
-            "riasec": {"R": 54, "I": 92, "A": 62, "S": 54, "E": 54, "C": 62},
+            "riasec": _cs_ws(54, 92, 62, 54, 54, 62),
             "primary": "ai_nlp_engineer",
             "secondary": "ml_engineer",
         },
@@ -323,7 +336,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["Python", "SQL", "REST API", "Git", "Scikit-learn", "Machine Learning", "Data Structures", "Algorithms"],
             "demonstrated": ["Scikit-learn", "Machine Learning", "Python"],
             "interests": ["Machine Learning", "Backend Engineering"],
-            "riasec": {"R": 72, "I": 80, "A": 42, "S": 46, "E": 55, "C": 72},
+            "riasec": _cs_ws(72, 80, 42, 46, 55, 72),
             "primary": "ml_engineer",
             "secondary": "backend_developer",
         },
@@ -333,7 +346,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["Python", "SQL", "REST API", "Git", "Scikit-learn", "Machine Learning", "Data Structures", "Algorithms"],
             "demonstrated": ["REST API", "Data Structures", "Algorithms", "SQL"],
             "interests": ["Machine Learning", "Backend Engineering"],
-            "riasec": {"R": 72, "I": 80, "A": 42, "S": 46, "E": 55, "C": 72},
+            "riasec": _cs_ws(72, 80, 42, 46, 55, 72),
             "primary": "backend_developer",
             "secondary": "ml_engineer",
         },
@@ -343,7 +356,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["Python", "SQL", "Linux", "Docker", "Git", "Networking", "Cybersecurity", "CI/CD"],
             "demonstrated": ["Cybersecurity", "Networking", "Linux"],
             "interests": ["Cloud Computing", "Cybersecurity"],
-            "riasec": {"R": 82, "I": 72, "A": 30, "S": 44, "E": 50, "C": 90},
+            "riasec": _cs_ws(82, 72, 30, 44, 50, 90),
             "primary": "cybersecurity_analyst",
             "secondary": "cloud_devops_engineer",
         },
@@ -353,7 +366,7 @@ def _build_career_benchmark_profiles() -> List[Dict[str, Any]]:
             "skills": ["Python", "SQL", "Linux", "Docker", "Git", "Networking", "Cybersecurity", "CI/CD"],
             "demonstrated": ["Docker", "CI/CD", "Linux", "Git"],
             "interests": ["Cloud Computing", "Cybersecurity"],
-            "riasec": {"R": 82, "I": 72, "A": 30, "S": 44, "E": 50, "C": 90},
+            "riasec": _cs_ws(82, 72, 30, 44, 50, 90),
             "primary": "cloud_devops_engineer",
             "secondary": "cybersecurity_analyst",
         },
@@ -386,10 +399,12 @@ def run_experiment_a() -> Dict[str, Any]:
         "B2_Lexical_TFIDF_Only": [],
         "B3_Flat_Skill_Overlap": [],
         "B4_CV_ClaimedOnly_NoWorkStyle": [],
+        "B5_CV_Claimed_With_WorkStyle": [],
         "CV_Full_EvidenceAware_WorkStyle": [],
     }
 
     verified_scores: List[float] = []
+    claimed_ws_scores: List[float] = []
     unverified_scores: List[float] = []
 
     for p in profiles:
@@ -432,6 +447,16 @@ def run_experiment_a() -> Dict[str, Any]:
         )
         rankings["B4_CV_ClaimedOnly_NoWorkStyle"].append([rec["id"] for rec in b4_recs])
 
+        # B5: CareerVision Ablated (Claimed-only + CS Work-Style, no evidence)
+        b5_recs = recommend_careers_explainable(
+            student_skills=p["skills"],
+            demonstrated_skills=[],
+            student_interests=p["interests"],
+            riasec_scores=p["riasec"],
+            top_n=len(roles),
+        )
+        rankings["B5_CV_Claimed_With_WorkStyle"].append([rec["id"] for rec in b5_recs])
+
         # CV-Full: CareerVision Evidence-Aware + CS Work-Style
         cv_recs = recommend_careers_explainable(
             student_skills=p["skills"],
@@ -445,8 +470,10 @@ def run_experiment_a() -> Dict[str, Any]:
         # Score separation check on candidates who actually have demonstrated skills
         if p["demonstrated"]:
             target_b4 = next(x["match_score"] for x in b4_recs if x["id"] == p["primary"])
+            target_b5 = next(x["match_score"] for x in b5_recs if x["id"] == p["primary"])
             target_cv = next(x["match_score"] for x in cv_recs if x["id"] == p["primary"])
             unverified_scores.append(target_b4)
+            claimed_ws_scores.append(target_b5)
             verified_scores.append(target_cv)
 
     overall_table = {}
@@ -476,7 +503,14 @@ def run_experiment_a() -> Dict[str, Any]:
         "verification_score_sensitivity": {
             "n_verified_profiles": len(verified_scores),
             "mean_score_claimed_no_workstyle": round(statistics.mean(unverified_scores), 2),
+            "mean_score_claimed_with_workstyle": round(statistics.mean(claimed_ws_scores), 2),
             "mean_score_full_evidence_workstyle": round(statistics.mean(verified_scores), 2),
+            "mean_delta_workstyle_points": round(
+                statistics.mean(claimed_ws_scores) - statistics.mean(unverified_scores), 2
+            ),
+            "mean_delta_evidence_points": round(
+                statistics.mean(verified_scores) - statistics.mean(claimed_ws_scores), 2
+            ),
             "mean_delta_points": round(
                 statistics.mean(verified_scores) - statistics.mean(unverified_scores), 2
             ),
@@ -681,6 +715,192 @@ def _build_interview_benchmark() -> List[Dict[str, Any]]:
             "tier": "Strong",
             "human_target": 91.0,
             "answer": "SQL Injection exploits server-side query concatenation to alter database commands, whereas XSS executes untrusted scripts inside the victim's browser. To prevent SQL Injection, always use a parameterized query or prepared statement alongside strict input validation so user input is never parsed as SQL syntax. To prevent XSS, apply context-aware output encoding, HTML sanitization for rich text, and a restrictive Content Security Policy (CSP) header.",
+        },
+        # 7. Data Analyst
+        {
+            "role": "Data Analyst",
+            "question": {
+                "question": "A SQL query joining two large tables takes 20 seconds to run. How would you diagnose the bottleneck and speed it up without indexing every column?",
+                "expected_concepts": ["explain", "index", "join", "filter", "scan", "write overhead"],
+            },
+            "tier": "Weak",
+            "human_target": 20.0,
+            "answer": "I would add indexes to all columns in the database so every query becomes fast.",
+        },
+        {
+            "role": "Data Analyst",
+            "question": {
+                "question": "A SQL query joining two large tables takes 20 seconds to run. How would you diagnose the bottleneck and speed it up without indexing every column?",
+                "expected_concepts": ["explain", "index", "join", "filter", "scan", "write overhead"],
+            },
+            "tier": "Moderate",
+            "human_target": 61.0,
+            "answer": "I would run EXPLAIN to find slow full table scans and add an index on the join and filter columns. Indexing every column slows down writes.",
+        },
+        {
+            "role": "Data Analyst",
+            "question": {
+                "question": "A SQL query joining two large tables takes 20 seconds to run. How would you diagnose the bottleneck and speed it up without indexing every column?",
+                "expected_concepts": ["explain", "index", "join", "filter", "scan", "write overhead"],
+            },
+            "tier": "Strong",
+            "human_target": 91.0,
+            "answer": "First, I inspect the query plan using EXPLAIN ANALYZE to see where sequential table scan operations occur. Then I create selective B-tree indexes on the join keys and WHERE filter predicates, push filters earlier to shrink intermediate rows, and avoid indexing every column because extra indexes increase storage and write overhead during inserts and updates.",
+        },
+        # 8. Cloud & DevOps Engineer
+        {
+            "role": "Cloud & DevOps Engineer",
+            "question": {
+                "question": "How does a multi-stage Dockerfile reduce final container image size, and why does instruction order affect build caching?",
+                "expected_concepts": ["layers", "cache", "multi-stage", "image size", "requirements", "runtime"],
+            },
+            "tier": "Weak",
+            "human_target": 21.0,
+            "answer": "Docker runs faster if you delete comments from the Dockerfile and restart the server.",
+        },
+        {
+            "role": "Cloud & DevOps Engineer",
+            "question": {
+                "question": "How does a multi-stage Dockerfile reduce final container image size, and why does instruction order affect build caching?",
+                "expected_concepts": ["layers", "cache", "multi-stage", "image size", "requirements", "runtime"],
+            },
+            "tier": "Moderate",
+            "human_target": 62.0,
+            "answer": "Docker caches layers by line order, so copying requirements before source code avoids reinstalling dependencies on every edit. A multi-stage build copies only compiled outputs into a smaller runtime image.",
+        },
+        {
+            "role": "Cloud & DevOps Engineer",
+            "question": {
+                "question": "How does a multi-stage Dockerfile reduce final container image size, and why does instruction order affect build caching?",
+                "expected_concepts": ["layers", "cache", "multi-stage", "image size", "requirements", "runtime"],
+            },
+            "tier": "Strong",
+            "human_target": 90.0,
+            "answer": "Each Dockerfile instruction creates a cached layer; if an early layer changes, all subsequent layers invalidate cache. Therefore, copying requirements first and source code later preserves dependency cache during rapid edits. In a multi-stage build, build compilers stay in a heavy builder stage while only artifacts and minimal runtime dependencies are copied into a slim final image, sharply reducing image size and attack surface.",
+        },
+        # 9. Data Engineer
+        {
+            "role": "Data Engineer",
+            "question": {
+                "question": "In an ETL pipeline, what does idempotency mean, and how do you prevent duplicate records when a failed batch job is retried?",
+                "expected_concepts": ["idempotent", "duplicate", "upsert", "partition", "retry", "transaction"],
+            },
+            "tier": "Weak",
+            "human_target": 22.0,
+            "answer": "If a pipeline fails, I delete the entire database manually and run the Python script again.",
+        },
+        {
+            "role": "Data Engineer",
+            "question": {
+                "question": "In an ETL pipeline, what does idempotency mean, and how do you prevent duplicate records when a failed batch job is retried?",
+                "expected_concepts": ["idempotent", "duplicate", "upsert", "partition", "retry", "transaction"],
+            },
+            "tier": "Moderate",
+            "human_target": 62.0,
+            "answer": "An idempotent pipeline produces the same result even if retried. We can use upsert or overwrite a date partition inside a transaction so duplicate rows are not inserted.",
+        },
+        {
+            "role": "Data Engineer",
+            "question": {
+                "question": "In an ETL pipeline, what does idempotency mean, and how do you prevent duplicate records when a failed batch job is retried?",
+                "expected_concepts": ["idempotent", "duplicate", "upsert", "partition", "retry", "transaction"],
+            },
+            "tier": "Strong",
+            "human_target": 91.0,
+            "answer": "Idempotency ensures that executing the same batch retry multiple times yields identical target state without duplicate records. In practice, I design atomic partition overwrites by execution date or MERGE/upsert operations keyed on deterministic primary keys wrapped in a database transaction, so partial failures roll back cleanly and retries never corrupt downstream tables.",
+        },
+        # 10. Frontend Developer
+        {
+            "role": "Frontend Developer",
+            "question": {
+                "question": "When a React list dashboard lags on every keystroke, how do you diagnose and prevent unnecessary component re-renders?",
+                "expected_concepts": ["state", "memo", "key", "re-render", "debounce", "profiler"],
+            },
+            "tier": "Weak",
+            "human_target": 20.0,
+            "answer": "React is slow because JavaScript runs in the browser, so I would switch to plain HTML.",
+        },
+        {
+            "role": "Frontend Developer",
+            "question": {
+                "question": "When a React list dashboard lags on every keystroke, how do you diagnose and prevent unnecessary component re-renders?",
+                "expected_concepts": ["state", "memo", "key", "re-render", "debounce", "profiler"],
+            },
+            "tier": "Moderate",
+            "human_target": 61.0,
+            "answer": "I would use React Profiler to see which components re-render, keep input state local, use stable key props, and apply React.memo or debounce the search filter.",
+        },
+        {
+            "role": "Frontend Developer",
+            "question": {
+                "question": "When a React list dashboard lags on every keystroke, how do you diagnose and prevent unnecessary component re-renders?",
+                "expected_concepts": ["state", "memo", "key", "re-render", "debounce", "profiler"],
+            },
+            "tier": "Strong",
+            "human_target": 90.0,
+            "answer": "First, I record a trace with React DevTools Profiler to identify which child rows re-render on input state updates. Then I colocate input state closer to the search box, wrap expensive row components with React.memo and useMemo, ensure stable unique key attributes rather than array indexes, and debounce filtering or API calls so typing remains responsive.",
+        },
+        # 11. Machine Learning Engineer (Q2: Data Leakage & Pipelines)
+        {
+            "role": "Machine Learning Engineer",
+            "question": {
+                "question": "Why does fitting StandardScaler on the full dataset before train-test splitting cause data leakage, and how does a Scikit-learn Pipeline prevent it?",
+                "expected_concepts": ["leakage", "fit", "transform", "train", "test", "pipeline", "cross-validation"],
+            },
+            "tier": "Weak",
+            "human_target": 21.0,
+            "answer": "Scaling before splitting is actually better because the scaler sees more numbers and becomes more accurate.",
+        },
+        {
+            "role": "Machine Learning Engineer",
+            "question": {
+                "question": "Why does fitting StandardScaler on the full dataset before train-test splitting cause data leakage, and how does a Scikit-learn Pipeline prevent it?",
+                "expected_concepts": ["leakage", "fit", "transform", "train", "test", "pipeline", "cross-validation"],
+            },
+            "tier": "Moderate",
+            "human_target": 62.0,
+            "answer": "Fitting on the full dataset causes data leakage because test mean and variance leak into training. A Scikit-learn Pipeline fits the scaler only on the train fold and transforms test separately.",
+        },
+        {
+            "role": "Machine Learning Engineer",
+            "question": {
+                "question": "Why does fitting StandardScaler on the full dataset before train-test splitting cause data leakage, and how does a Scikit-learn Pipeline prevent it?",
+                "expected_concepts": ["leakage", "fit", "transform", "train", "test", "pipeline", "cross-validation"],
+            },
+            "tier": "Strong",
+            "human_target": 91.0,
+            "answer": "Computing fit_transform before splitting leaks the test distribution's mean and standard deviation into training, producing overly optimistic validation scores. Wrapping StandardScaler inside a Scikit-learn Pipeline ensures fit runs strictly on each training split during train-test evaluation and k-fold cross-validation, while transform applies those frozen training statistics to unseen test folds.",
+        },
+        # 12. Backend Software Engineer (Q2: Async Event Loop & Background Jobs)
+        {
+            "role": "Backend Software Engineer",
+            "question": {
+                "question": "In FastAPI, why can a slow blocking call inside an async def route stall other requests, and how should you handle a 15-second task?",
+                "expected_concepts": ["event loop", "blocking", "async", "background", "queue", "timeout", "worker"],
+            },
+            "tier": "Weak",
+            "human_target": 22.0,
+            "answer": "Adding async def automatically makes all Python code multi-threaded so nothing can ever block.",
+        },
+        {
+            "role": "Backend Software Engineer",
+            "question": {
+                "question": "In FastAPI, why can a slow blocking call inside an async def route stall other requests, and how should you handle a 15-second task?",
+                "expected_concepts": ["event loop", "blocking", "async", "background", "queue", "timeout", "worker"],
+            },
+            "tier": "Moderate",
+            "human_target": 61.0,
+            "answer": "A blocking call freezes the single-threaded async event loop for other users. For a 15-second job, we should offload it to a background worker queue and avoid HTTP timeout.",
+        },
+        {
+            "role": "Backend Software Engineer",
+            "question": {
+                "question": "In FastAPI, why can a slow blocking call inside an async def route stall other requests, and how should you handle a 15-second task?",
+                "expected_concepts": ["event loop", "blocking", "async", "background", "queue", "timeout", "worker"],
+            },
+            "tier": "Strong",
+            "human_target": 90.0,
+            "answer": "FastAPI runs async def routes on a single-threaded asyncio event loop, so synchronous blocking I/O or CPU work prevents the loop from switching to concurrent requests. For a 15-second task, I return an immediate 202 Accepted job ID, dispatch execution to a background worker queue (or threadpool for short sync calls), enforce request timeout limits, and expose a status polling endpoint.",
         },
     ]
     return cases
@@ -1024,6 +1244,7 @@ def main() -> None:
             "total_elapsed_s": round(time.perf_counter() - t0, 2),
             "llm_configured": has_configured_llm(),
             "groq_model": os.getenv("GROQ_MODEL", "") if has_configured_llm() else "",
+            "sbert_installed": importlib.util.find_spec("sentence_transformers") is not None,
         },
         "experiment_a_career_recommendation": exp_a,
         "experiment_b_interview_calibration": exp_b,

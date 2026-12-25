@@ -490,7 +490,7 @@ export default function AiInterviewerPage({ data, onRefresh }) {
               <button
                 onClick={handleFinishExam}
                 disabled={submitting}
-                className="px-3.5 py-2 rounded-xl bg-[#3A004D] text-[#F2EAEF] text-xs font-semibold hover:bg-[#8B4F67] inline-flex items-center gap-1 transition"
+                className="px-4 py-2 rounded-full bg-gradient-to-r from-[#6344F5] to-[#8B5CF6] text-white text-xs font-semibold hover:brightness-105 inline-flex items-center gap-1 transition shadow-sm"
               >
                 <Flag className="w-3.5 h-3.5" /> End &amp; Grade
               </button>
